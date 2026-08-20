@@ -70,11 +70,13 @@
   <ItemGroup>
     <ClInclude Include="ConversionOptions.h" />
     <ClInclude Include="ImageFormat.h" />
+    <ClInclude Include="OutputNamer.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConversionOptions.cpp" />
     <ClCompile Include="ImageFormat.cpp" />
+    <ClCompile Include="OutputNamer.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>

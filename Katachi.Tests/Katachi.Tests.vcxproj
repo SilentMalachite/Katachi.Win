@@ -75,6 +75,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="ImageFormatTests.cpp" />
     <ClCompile Include="ConversionOptionsTests.cpp" />
+    <ClCompile Include="OutputNamerTests.cpp" />
     <!-- Catch2 は外部ソースなので警告レベルを下げ、SDL チェックの対象外にする -->
     <ClCompile Include="third_party\catch2\catch_amalgamated.cpp">
       <WarningLevel>Level3</WarningLevel>

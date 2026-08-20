@@ -211,3 +211,25 @@ TEST_CASE("空きが見つからなければスキップする", "[OutputNamer]"
     CHECK(plan.Decision == OutputDecision::Skip);
     CHECK(plan.Reason == OutputSkipReason::CollisionPolicySkip);
 }
+
+TEST_CASE("入力パスが空でも出力先を決めて返す", "[OutputNamer]")
+{
+    // 入力と出力の同一判定は、片方が空でも比較が成り立つこと。
+    OutputPlan const plan = PlanOutput(
+        L"", LR"(C:\out)", ImageFormat::Png, CollisionPolicy::Rename, NothingExists);
+
+    CHECK(plan.Decision == OutputDecision::Write);
+    CHECK(plan.Path == LR"(C:\out\.png)");
+    CHECK(plan.Reason == OutputSkipReason::None);
+}
+
+TEST_CASE("連番の手前に base が無い名前は連番とみなさない", "[OutputNamer]")
+{
+    // docs/decisions.md D-014: 解釈すると先頭が空白のファイル名を作ってしまう。
+    OutputPlan const plan = PlanOutput(
+        LR"(C:\in\ (12).png)", LR"(C:\out)", ImageFormat::Jpeg,
+        CollisionPolicy::Rename, ExistsIn({ LR"(C:\out\ (12).jpg)" }));
+
+    CHECK(plan.Decision == OutputDecision::Write);
+    CHECK(plan.Path == LR"(C:\out\ (12) (2).jpg)");
+}

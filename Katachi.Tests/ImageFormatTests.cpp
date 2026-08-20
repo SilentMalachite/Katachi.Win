@@ -204,3 +204,15 @@ TEST_CASE("KnownExtensions は Unknown に対して空を返す", "[ImageFormat]
 {
     CHECK(Katachi::Core::KnownExtensions(ImageFormat::Unknown).empty());
 }
+
+TEST_CASE("デコーダ ID は各フォーマットの WIC の ID に対応する", "[ImageFormat]")
+{
+    using winrt::Windows::Graphics::Imaging::BitmapDecoder;
+
+    CHECK(DecoderIdFor(ImageFormat::Jpeg) == BitmapDecoder::JpegDecoderId());
+    CHECK(DecoderIdFor(ImageFormat::Bmp) == BitmapDecoder::BmpDecoderId());
+    CHECK(DecoderIdFor(ImageFormat::Gif) == BitmapDecoder::GifDecoderId());
+    CHECK(DecoderIdFor(ImageFormat::Tiff) == BitmapDecoder::TiffDecoderId());
+    CHECK(DecoderIdFor(ImageFormat::JpegXr) == BitmapDecoder::JpegXRDecoderId());
+    CHECK(DecoderIdFor(ImageFormat::Heif) == BitmapDecoder::HeifDecoderId());
+}

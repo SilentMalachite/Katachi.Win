@@ -192,3 +192,9 @@
 - 開発機に OpenCppCoverage は無く、Visual Studio 2026 Community に同梱の `Microsoft.CodeCoverage.Console.exe` だけで native の行カバレッジが取れる。追加の導入物を増やさない方針(D-011 / D-012)に合う。
 - 手順は `collect -f coverage` で `.coverage` を取り、`merge -f cobertura` で XML に変換して集計する。`collect -f cobertura` は直接指定すると失敗するため 2 段階にする。
 - `BatchConverter.cpp` は集計に現れない。`ConvertBatchAsync` がコルーチンで、`ConvertOne` / `PathExists` ともども `instrumentation_failure` として計装から外されるため。リンカに `/PROFILE` を足しても変わらなかったので、ツール側の制約として受け入れる。
+
+## D-032 連番の命名規則は「元の名前 + _NNN」とし、衝突時は既存の方針に委ねる
+
+- CLAUDE.md §2 は「命名規則(元名維持 / 連番)」としか書いておらず、書式を決める必要があった。元の名前を捨てるとどの入力がどの出力になったか追えなくなるため、元の名前を残して後ろに 3 桁ゼロ埋めの通し番号を付ける (`photo_001.jpg`)。番号は入力の並び順に 1 から振り、999 を超えたら桁が伸びる。
+- UI で指定できるのは元の名前の前に付くプレフィックスだけとし、開始番号と桁数は固定する。指定を増やすほど検証と説明が増えるわりに、単独開発のツールで得るものが少ない。プレフィックスにファイル名として使えない文字が入った場合は `OptionsError::InvalidNamePrefix` で弾き、変換を始める前に UI が止める。
+- 連番で作った名前が出力先に既にあるときは、`CollisionPolicy` をそのまま適用する(Rename なら `photo_001 (2).jpg`)。空いている番号まで進める案は「n 件目 = 番号 n」が崩れ、衝突の扱いが二系統になるため採らない。

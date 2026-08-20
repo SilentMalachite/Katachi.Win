@@ -3,11 +3,13 @@
 #include <ConversionOptions.h>
 
 #include <limits>
+#include <string>
 
 using Katachi::Core::CollisionPolicy;
 using Katachi::Core::ComputeTargetSize;
 using Katachi::Core::ConversionOptions;
 using Katachi::Core::ImageFormat;
+using Katachi::Core::NamingRule;
 using Katachi::Core::OptionsError;
 using Katachi::Core::PixelSize;
 using Katachi::Core::ResizeSpec;
@@ -209,4 +211,32 @@ TEST_CASE("不正なリサイズ指定では計算しない", "[ConversionOption
 
     spec.Width = -10;
     CHECK_FALSE(ComputeTargetSize(PixelSize{ 800, 600 }, spec).has_value());
+}
+
+TEST_CASE("命名規則の既定は元の名前を維持する", "[ConversionOptions]")
+{
+    ConversionOptions const options{};
+
+    CHECK(options.Naming.Rule == NamingRule::KeepOriginalName);
+    CHECK(options.Naming.Prefix.empty());
+}
+
+TEST_CASE("連番のプレフィックスにファイル名として使えない文字を拒否する", "[ConversionOptions]")
+{
+    ConversionOptions options{};
+    options.TargetFormat = ImageFormat::Jpeg;
+    options.Naming.Rule = NamingRule::Sequential;
+
+    options.Naming.Prefix = L"変換_conv-";
+    CHECK(Validate(options) == OptionsError::None);
+
+    for (wchar_t const invalid : { L'\\', L'/', L':', L'*', L'?', L'"', L'<', L'>', L'|', L'\n' })
+    {
+        options.Naming.Prefix = std::wstring{ L"a" } + invalid;
+        CHECK(Validate(options) == OptionsError::InvalidNamePrefix);
+    }
+
+    // 元の名前を維持するときは使わない値なので、不正でも通す。
+    options.Naming.Rule = NamingRule::KeepOriginalName;
+    CHECK(Validate(options) == OptionsError::None);
 }

@@ -3,6 +3,7 @@
 #include "ConversionOptions.h"
 
 #include <algorithm>
+#include <string_view>
 
 namespace Katachi::Core
 {
@@ -11,6 +12,16 @@ namespace Katachi::Core
         bool IsValidDimension(std::optional<int32_t> const& value) noexcept
         {
             return !value.has_value() || value.value() > 0;
+        }
+
+        // Windows のファイル名に使えない文字。制御文字もまとめて弾く。
+        constexpr std::wstring_view kInvalidNameChars = LR"(\/:*?"<>|)";
+
+        bool IsUsableInFileName(std::wstring const& prefix) noexcept
+        {
+            return std::none_of(prefix.begin(), prefix.end(), [](wchar_t const c) {
+                return c < L' ' || kInvalidNameChars.find(c) != std::wstring_view::npos;
+            });
         }
 
         // numerator * scaleNumerator / scaleDenominator を四捨五入し、
@@ -41,6 +52,12 @@ namespace Katachi::Core
         if (!IsValidDimension(options.Resize.Width) || !IsValidDimension(options.Resize.Height))
         {
             return OptionsError::InvalidResizeDimension;
+        }
+
+        // 元の名前を維持するときは使わない値なので、不正でも見ない。
+        if (options.Naming.Rule == NamingRule::Sequential && !IsUsableInFileName(options.Naming.Prefix))
+        {
+            return OptionsError::InvalidNamePrefix;
         }
 
         return OptionsError::None;

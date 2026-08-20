@@ -20,10 +20,12 @@ namespace Katachi::Core
         // 出力先を決めてから 1 件変換する。例外はここより内側で止まる。
         ConversionResult ConvertOne(std::wstring const& inputPath,
                                     std::wstring const& outputFolder,
-                                    ConversionOptions const& options)
+                                    ConversionOptions const& options,
+                                    uint32_t const sequenceNumber)
         {
             OutputPlan const plan = PlanOutput(inputPath, outputFolder, options.TargetFormat,
-                                               options.Collision, PathExists);
+                                               options.Collision, PathExists,
+                                               options.Naming, sequenceNumber);
 
             if (plan.Decision == OutputDecision::Skip)
             {
@@ -56,8 +58,11 @@ namespace Katachi::Core
                 co_return;
             }
 
+            // 連番は入力の並び順に振る。完了件数とそのまま同じ番号になる。
+            uint32_t const number = ++completed;
+
             BatchProgress const notification{
-                ++completed, total, ConvertOne(inputPath, outputFolder, options) };
+                number, total, ConvertOne(inputPath, outputFolder, options, number) };
 
             if (progress)
             {

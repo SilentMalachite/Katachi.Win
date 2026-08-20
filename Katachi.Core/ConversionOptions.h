@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 namespace Katachi::Core
 {
@@ -35,6 +36,21 @@ namespace Katachi::Core
         Skip,
     };
 
+    // 出力ファイル名の決め方 (CLAUDE.md §2 / docs/decisions.md D-032)。
+    enum class NamingRule
+    {
+        KeepOriginalName,  // 元の名前の拡張子を付け替えるだけ
+        Sequential,        // 元の名前の後ろに 3 桁ゼロ埋めの通し番号を付ける
+    };
+
+    struct NamingSpec
+    {
+        NamingRule Rule = NamingRule::KeepOriginalName;
+
+        // Sequential のとき元の名前の前に付く。空でよい。
+        std::wstring Prefix;
+    };
+
     struct ConversionOptions
     {
         ImageFormat TargetFormat = ImageFormat::Unknown;
@@ -49,6 +65,8 @@ namespace Katachi::Core
         uint32_t AlphaBackground = 0xFFFFFFFFu;
 
         CollisionPolicy Collision = CollisionPolicy::Rename;
+
+        NamingSpec Naming;
     };
 
     enum class OptionsError
@@ -57,9 +75,10 @@ namespace Katachi::Core
         UnsupportedTargetFormat,
         InvalidQuality,
         InvalidResizeDimension,
+        InvalidNamePrefix,
     };
 
-    // 検証は「出力フォーマット → 品質 → リサイズ寸法」の順に行い、
+    // 検証は「出力フォーマット → 品質 → リサイズ寸法 → プレフィックス」の順に行い、
     // 最初に見つかった問題を返す。
     OptionsError Validate(ConversionOptions const& options) noexcept;
 

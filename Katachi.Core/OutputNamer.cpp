@@ -86,6 +86,32 @@ namespace Katachi::Core
             return StemCounter{ stem.substr(0, baseLength), value + 1 };
         }
 
+        // 連番の最小桁数。これを超える番号はそのまま桁が伸びる (D-032)。
+        constexpr size_t kSequenceDigits = 3;
+
+        // 連番モードの stem を組み立てる。区切りの _ は前に置く名前があるときだけ入れる。
+        std::wstring MakeStem(std::wstring original, NamingSpec const& naming, uint32_t const number)
+        {
+            if (naming.Rule != NamingRule::Sequential)
+            {
+                return original;
+            }
+
+            std::wstring digits = std::to_wstring(number);
+            if (digits.size() < kSequenceDigits)
+            {
+                digits.insert(0, kSequenceDigits - digits.size(), L'0');
+            }
+
+            std::wstring name = naming.Prefix + original;
+            if (!name.empty())
+            {
+                name += L'_';
+            }
+
+            return name + digits;
+        }
+
         std::wstring BuildPath(std::filesystem::path const& folder,
                                std::wstring_view stem,
                                std::wstring_view extension)
@@ -121,12 +147,14 @@ namespace Katachi::Core
                           std::wstring_view outputFolder,
                           ImageFormat targetFormat,
                           CollisionPolicy policy,
-                          PathExistsFn const& exists)
+                          PathExistsFn const& exists,
+                          NamingSpec const& naming,
+                          uint32_t const sequenceNumber)
     {
         std::filesystem::path const input{ inputPath };
         std::filesystem::path const folder{ outputFolder };
 
-        std::wstring const stem = input.stem().wstring();
+        std::wstring const stem = MakeStem(input.stem().wstring(), naming, sequenceNumber);
         std::wstring_view const extension = DefaultExtension(targetFormat);
         std::wstring const candidate = BuildPath(folder, stem, extension);
 

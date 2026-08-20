@@ -9,6 +9,8 @@
 
 using Katachi::Core::CollisionPolicy;
 using Katachi::Core::ImageFormat;
+using Katachi::Core::NamingRule;
+using Katachi::Core::NamingSpec;
 using Katachi::Core::OutputDecision;
 using Katachi::Core::OutputPlan;
 using Katachi::Core::OutputSkipReason;
@@ -28,6 +30,11 @@ namespace
 
     PathExistsFn const NothingExists = [](std::wstring_view) { return false; };
     PathExistsFn const EverythingExists = [](std::wstring_view) { return true; };
+
+    NamingSpec Sequential(std::wstring prefix = {})
+    {
+        return NamingSpec{ NamingRule::Sequential, std::move(prefix) };
+    }
 }
 
 TEST_CASE("拡張子を付け替えて出力先フォルダに置く", "[OutputNamer]")
@@ -232,4 +239,86 @@ TEST_CASE("連番の手前に base が無い名前は連番とみなさない", 
 
     CHECK(plan.Decision == OutputDecision::Write);
     CHECK(plan.Path == LR"(C:\out\ (12) (2).jpg)");
+}
+
+TEST_CASE("連番モードは元の名前の後ろに 3 桁の番号を付ける", "[OutputNamer]")
+{
+    CHECK(PlanOutput(LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+                     CollisionPolicy::Rename, NothingExists, Sequential(), 1).Path
+          == LR"(C:\out\photo_001.jpg)");
+
+    CHECK(PlanOutput(LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+                     CollisionPolicy::Rename, NothingExists, Sequential(), 42).Path
+          == LR"(C:\out\photo_042.jpg)");
+}
+
+TEST_CASE("連番は 999 を超えると桁が伸びる", "[OutputNamer]")
+{
+    CHECK(PlanOutput(LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+                     CollisionPolicy::Rename, NothingExists, Sequential(), 1000).Path
+          == LR"(C:\out\photo_1000.jpg)");
+}
+
+TEST_CASE("プレフィックスは元の名前の前に付く", "[OutputNamer]")
+{
+    CHECK(PlanOutput(LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+                     CollisionPolicy::Rename, NothingExists, Sequential(L"conv_"), 7).Path
+          == LR"(C:\out\conv_photo_007.jpg)");
+}
+
+TEST_CASE("連番モードでも衝突方針をそのまま適用する", "[OutputNamer]")
+{
+    PathExistsFn const taken = ExistsIn({ LR"(C:\out\photo_001.jpg)" });
+
+    SECTION("Rename は既存の連番の後ろに (2) を付ける")
+    {
+        OutputPlan const plan = PlanOutput(
+            LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+            CollisionPolicy::Rename, taken, Sequential(), 1);
+
+        CHECK(plan.Decision == OutputDecision::Write);
+        CHECK(plan.Path == LR"(C:\out\photo_001 (2).jpg)");
+    }
+
+    SECTION("Skip は理由を付けてスキップする")
+    {
+        OutputPlan const plan = PlanOutput(
+            LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+            CollisionPolicy::Skip, taken, Sequential(), 1);
+
+        CHECK(plan.Decision == OutputDecision::Skip);
+        CHECK(plan.Reason == OutputSkipReason::CollisionPolicySkip);
+    }
+
+    SECTION("Overwrite は同じパスを返す")
+    {
+        OutputPlan const plan = PlanOutput(
+            LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+            CollisionPolicy::Overwrite, taken, Sequential(), 1);
+
+        CHECK(plan.Decision == OutputDecision::Overwrite);
+        CHECK(plan.Path == LR"(C:\out\photo_001.jpg)");
+    }
+}
+
+TEST_CASE("連番モードでも日本語のファイル名を扱える", "[OutputNamer]")
+{
+    CHECK(PlanOutput(LR"(C:\写真\旅行.tif)", LR"(C:\出力)", ImageFormat::Jpeg,
+                     CollisionPolicy::Rename, NothingExists, Sequential(L"変換_"), 3).Path
+          == LR"(C:\出力\変換_旅行_003.jpg)");
+}
+
+TEST_CASE("連番モードで名前が空になるときは番号だけにする", "[OutputNamer]")
+{
+    // 区切りの _ は前に付ける名前があるときだけ入れる。先頭が _ のファイル名を作らない。
+    CHECK(PlanOutput(L"", LR"(C:\out)", ImageFormat::Png,
+                     CollisionPolicy::Rename, NothingExists, Sequential(), 5).Path
+          == LR"(C:\out\005.png)");
+}
+
+TEST_CASE("命名規則を指定しなければ元の名前を維持する", "[OutputNamer]")
+{
+    CHECK(PlanOutput(LR"(C:\in\photo.png)", LR"(C:\out)", ImageFormat::Jpeg,
+                     CollisionPolicy::Rename, NothingExists, NamingSpec{}, 9).Path
+          == LR"(C:\out\photo.jpg)");
 }

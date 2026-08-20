@@ -19,6 +19,7 @@ using Katachi::Core::ConversionOptions;
 using Katachi::Core::ConversionStatus;
 using Katachi::Core::ConvertBatchAsync;
 using Katachi::Core::ImageFormat;
+using Katachi::Core::NamingRule;
 using Katachi::Core::OutputSkipReason;
 using Katachi::Core::PixelSize;
 using TestImages::TempFolder;
@@ -281,4 +282,20 @@ TEST_CASE("衝突方針が Overwrite なら既存の出力を置き換える", "
 
     CHECK(FileNamesIn(destination.Path()) == std::vector<std::wstring>{ L"photo.png" });
     CHECK(TestImages::ReadSize(existing) == PixelSize{ 16, 8 });
+}
+
+TEST_CASE("連番は入力の並び順に 1 から振られる", "[BatchConverter]")
+{
+    TempFolder const source;
+    TempFolder const destination;
+    std::vector<std::wstring> const inputs = WriteSources(source, 3);
+
+    ConversionOptions options = To(ImageFormat::Jpeg);
+    options.Naming.Rule = NamingRule::Sequential;
+    options.Naming.Prefix = L"img-";
+
+    ConvertBatchAsync(inputs, destination.Path(), options, nullptr).get();
+
+    CHECK(FileNamesIn(destination.Path()) == std::vector<std::wstring>{
+        L"img-source-0_001.jpg", L"img-source-1_002.jpg", L"img-source-2_003.jpg" });
 }

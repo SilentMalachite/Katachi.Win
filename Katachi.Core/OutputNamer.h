@@ -6,6 +6,7 @@
 
 #include "ConversionOptions.h"
 
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <string_view>
@@ -38,9 +39,15 @@ namespace Katachi::Core
 
     // 出力パスを決める。
     // targetFormat は Validate 済み(エンコーダを持つ)であることを前提とする。
+    //
+    // naming が Sequential のとき sequenceNumber を名前に焼き込む。バッチの
+    // 何件目かは Core の外(呼び出し側のループ)にしか無いため引数で受ける。
+    // 番号は 1 始まり (docs/decisions.md D-032)。
     OutputPlan PlanOutput(std::wstring_view inputPath,
                           std::wstring_view outputFolder,
                           ImageFormat targetFormat,
                           CollisionPolicy policy,
-                          PathExistsFn const& exists);
+                          PathExistsFn const& exists,
+                          NamingSpec const& naming = {},
+                          uint32_t sequenceNumber = 1);
 }

@@ -11,11 +11,16 @@ namespace Katachi.App
         Windows.Foundation.Collections.IObservableVector<Katachi.App.FileEntry> Files{ get; };
         Windows.Foundation.Collections.IVector<IInspectable> OutputFormats{ get; };
         Windows.Foundation.Collections.IVector<IInspectable> CollisionPolicies{ get; };
+        Windows.Foundation.Collections.IVector<IInspectable> NamingRules{ get; };
         // ファイルピッカーの絞り込みに使う。先頭にドットを含む。
         Windows.Foundation.Collections.IVector<String> InputExtensions{ get; };
 
         Int32 SelectedFormatIndex;
         Int32 SelectedCollisionIndex;
+        Int32 SelectedNamingIndex;
+        // 連番のとき元のファイル名の前に付く文字列。空でよい。
+        String NamePrefix;
+        Boolean IsPrefixEnabled{ get; };
         Double Quality;
         Boolean IsQualityEnabled{ get; };
 

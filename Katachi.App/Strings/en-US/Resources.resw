@@ -155,7 +155,7 @@
     <value>Overwrite it</value>
   </data>
   <data name="CollisionRename" xml:space="preserve">
-    <value>Keep both, add a number</value>
+    <value>Keep both, add (2) to the name</value>
   </data>
   <data name="CollisionSkip" xml:space="preserve">
     <value>Skip the file</value>
@@ -181,5 +181,26 @@
   </data>
   <data name="MessageProgress" xml:space="preserve">
     <value>{0} of {1}</value>
+  </data>
+  <data name="NamingLabel.Text" xml:space="preserve">
+    <value>Output file name</value>
+  </data>
+  <data name="NamingCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>How output files are named</value>
+  </data>
+  <data name="PrefixBox.Header" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="PrefixBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Prefix added in front of the numbered name</value>
+  </data>
+  <data name="NamingKeepOriginal" xml:space="preserve">
+    <value>Keep the original name</value>
+  </data>
+  <data name="NamingSequential" xml:space="preserve">
+    <value>Original name + number (_001)</value>
+  </data>
+  <data name="MessageInvalidPrefix" xml:space="preserve">
+    <value>A prefix cannot contain \ / : * ? " &lt; &gt; |.</value>
   </data>
 </root>

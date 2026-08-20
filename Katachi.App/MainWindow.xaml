@@ -120,6 +120,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock x:Uid="OutputFormatLabel" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" />
@@ -174,6 +175,17 @@
                           IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
                           ItemsSource="{x:Bind ViewModel.CollisionPolicies}"
                           SelectedIndex="{x:Bind ViewModel.SelectedCollisionIndex, Mode=TwoWay}" />
+
+                <TextBlock x:Uid="NamingLabel" Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <ComboBox x:Name="NamingCombo" x:Uid="NamingCombo" TabIndex="12" MinWidth="220"
+                              IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
+                              ItemsSource="{x:Bind ViewModel.NamingRules}"
+                              SelectedIndex="{x:Bind ViewModel.SelectedNamingIndex, Mode=TwoWay}" />
+                    <TextBox x:Name="PrefixBox" x:Uid="PrefixBox" TabIndex="13" Width="200"
+                             IsEnabled="{x:Bind ViewModel.IsPrefixEnabled, Mode=OneWay}"
+                             Text="{x:Bind ViewModel.NamePrefix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
             </Grid>
         </StackPanel>
 
@@ -193,11 +205,11 @@
                          Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}" />
             <TextBlock Grid.Column="1" VerticalAlignment="Center"
                        Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}" />
-            <Button x:Name="ConvertButton" x:Uid="ConvertButton" Grid.Column="2" TabIndex="12"
+            <Button x:Name="ConvertButton" x:Uid="ConvertButton" Grid.Column="2" TabIndex="14"
                     Style="{StaticResource AccentButtonStyle}"
                     IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
                     Click="OnConvertClick" />
-            <Button x:Name="CancelButton" x:Uid="CancelButton" Grid.Column="3" TabIndex="13"
+            <Button x:Name="CancelButton" x:Uid="CancelButton" Grid.Column="3" TabIndex="15"
                     IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
                     Click="OnCancelClick" />
         </Grid>

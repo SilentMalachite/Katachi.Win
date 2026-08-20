@@ -88,6 +88,16 @@ namespace winrt::Katachi::App::Localization
         }
     }
 
+    hstring NamingText(Core::NamingRule const rule)
+    {
+        switch (rule)
+        {
+        case Core::NamingRule::Sequential:       return Text(L"NamingSequential");
+        case Core::NamingRule::KeepOriginalName:
+        default:                                 return Text(L"NamingKeepOriginal");
+        }
+    }
+
     hstring FormatName(Core::ImageFormat const format)
     {
         switch (format)

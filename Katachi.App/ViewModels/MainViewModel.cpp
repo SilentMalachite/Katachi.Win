@@ -26,6 +26,11 @@ namespace winrt::Katachi::App::implementation
             Core::CollisionPolicy::Skip,
         };
 
+        constexpr Core::NamingRule kNamingOrder[]{
+            Core::NamingRule::KeepOriginalName,
+            Core::NamingRule::Sequential,
+        };
+
         bool SameFile(std::wstring_view const left, std::wstring_view const right) noexcept
         {
             return ::CompareStringOrdinal(left.data(), static_cast<int>(left.size()),
@@ -50,6 +55,7 @@ namespace winrt::Katachi::App::implementation
         , m_files{ single_threaded_observable_vector<Katachi::App::FileEntry>() }
         , m_formatNames{ single_threaded_vector<IInspectable>() }
         , m_collisionNames{ single_threaded_vector<IInspectable>() }
+        , m_namingNames{ single_threaded_vector<IInspectable>() }
         , m_inputExtensions{ single_threaded_vector<hstring>() }
     {
         // 出力候補は実機で使えるものだけ。WebP はここに現れない (CLAUDE.md §4.1)。
@@ -62,6 +68,11 @@ namespace winrt::Katachi::App::implementation
         for (Core::CollisionPolicy const policy : kCollisionOrder)
         {
             m_collisionNames.Append(box_value(Localization::CollisionText(policy)));
+        }
+
+        for (Core::NamingRule const rule : kNamingOrder)
+        {
+            m_namingNames.Append(box_value(Localization::NamingText(rule)));
         }
 
         for (Core::ImageFormat const format : Core::InputCandidates(m_codecs))
@@ -90,6 +101,9 @@ namespace winrt::Katachi::App::implementation
         m_quality = std::clamp(Settings::ReadDouble(Settings::JpegQuality, 90.0), 1.0, 100.0);
         m_collisionIndex = std::clamp(Settings::ReadInt32(Settings::CollisionPolicy, 1), 0,
                                       static_cast<int32_t>(std::size(kCollisionOrder)) - 1);
+        m_namingIndex = std::clamp(Settings::ReadInt32(Settings::NamingRule, 0), 0,
+                                   static_cast<int32_t>(std::size(kNamingOrder)) - 1);
+        m_namePrefix = Settings::ReadString(Settings::NamePrefix, {});
     }
 
     void MainViewModel::SaveSettings()
@@ -99,6 +113,8 @@ namespace winrt::Katachi::App::implementation
                               hstring{ Core::DefaultExtension(SelectedFormat()) });
         Settings::WriteDouble(Settings::JpegQuality, m_quality);
         Settings::WriteInt32(Settings::CollisionPolicy, m_collisionIndex);
+        Settings::WriteInt32(Settings::NamingRule, m_namingIndex);
+        Settings::WriteString(Settings::NamePrefix, m_namePrefix);
     }
 
     Core::ImageFormat MainViewModel::SelectedFormat() const
@@ -108,6 +124,15 @@ namespace winrt::Katachi::App::implementation
             return Core::ImageFormat::Unknown;
         }
         return m_outputFormats[static_cast<size_t>(m_formatIndex)];
+    }
+
+    Core::NamingRule MainViewModel::SelectedNaming() const
+    {
+        if (m_namingIndex < 0 || static_cast<size_t>(m_namingIndex) >= std::size(kNamingOrder))
+        {
+            return Core::NamingRule::KeepOriginalName;
+        }
+        return kNamingOrder[static_cast<size_t>(m_namingIndex)];
     }
 
     bool MainViewModel::IsQualityEnabled() const
@@ -142,6 +167,32 @@ namespace winrt::Katachi::App::implementation
         }
         m_collisionIndex = value;
         Raise(L"SelectedCollisionIndex");
+    }
+
+    void MainViewModel::SelectedNamingIndex(int32_t const value)
+    {
+        if (m_namingIndex == value)
+        {
+            return;
+        }
+        m_namingIndex = value;
+        Raise(L"SelectedNamingIndex");
+        Raise(L"IsPrefixEnabled");
+    }
+
+    void MainViewModel::NamePrefix(hstring const& value)
+    {
+        if (m_namePrefix == value)
+        {
+            return;
+        }
+        m_namePrefix = value;
+        Raise(L"NamePrefix");
+    }
+
+    bool MainViewModel::IsPrefixEnabled() const
+    {
+        return !m_isBusy && SelectedNaming() == Core::NamingRule::Sequential;
     }
 
     void MainViewModel::Quality(double const value)
@@ -285,6 +336,8 @@ namespace winrt::Katachi::App::implementation
         options.Resize.Height = ToDimension(m_resizeHeight);
         options.Resize.MaintainAspectRatio = m_maintainAspect;
         options.Collision = kCollisionOrder[static_cast<size_t>(m_collisionIndex)];
+        options.Naming.Rule = SelectedNaming();
+        options.Naming.Prefix = m_namePrefix;
         return options;
     }
 
@@ -313,6 +366,15 @@ namespace winrt::Katachi::App::implementation
             return;
         }
 
+        Core::ConversionOptions options = BuildOptions();
+
+        // 全件が同じ理由で失敗する指定は、始める前に止めて理由を出す。
+        if (Core::Validate(options) == Core::OptionsError::InvalidNamePrefix)
+        {
+            SetStatusMessage(Localization::Text(L"MessageInvalidPrefix"));
+            return;
+        }
+
         std::vector<std::wstring> inputs;
         inputs.reserve(m_files.Size());
         for (Katachi::App::FileEntry const& entry : m_files)
@@ -336,7 +398,7 @@ namespace winrt::Katachi::App::implementation
         auto const queue = m_queue;
 
         m_operation = Core::ConvertBatchAsync(
-            std::move(inputs), std::wstring{ m_outputFolder }, BuildOptions(),
+            std::move(inputs), std::wstring{ m_outputFolder }, std::move(options),
             [weak, queue](Core::BatchProgress const& progress)
             {
                 // バックグラウンドスレッドから来る。UI へは自分でマーシャリングする (D-009)。
@@ -428,6 +490,7 @@ namespace winrt::Katachi::App::implementation
         m_isBusy = value;
         Raise(L"IsBusy");
         Raise(L"IsIdle");
+        Raise(L"IsPrefixEnabled");
     }
 
     void MainViewModel::SetStatusMessage(hstring const& message)

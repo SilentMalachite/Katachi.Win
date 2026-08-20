@@ -16,6 +16,8 @@ namespace winrt::Katachi::App::Settings
     inline constexpr std::wstring_view OutputFormatExtension = L"OutputFormatExtension";
     inline constexpr std::wstring_view JpegQuality = L"JpegQuality";
     inline constexpr std::wstring_view CollisionPolicy = L"CollisionPolicy";
+    inline constexpr std::wstring_view NamingRule = L"NamingRule";
+    inline constexpr std::wstring_view NamePrefix = L"NamePrefix";
     inline constexpr std::wstring_view WindowWidth = L"WindowWidth";
     inline constexpr std::wstring_view WindowHeight = L"WindowHeight";
 

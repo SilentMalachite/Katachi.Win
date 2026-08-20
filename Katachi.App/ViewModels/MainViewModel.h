@@ -18,6 +18,7 @@ namespace winrt::Katachi::App::implementation
         Windows::Foundation::Collections::IObservableVector<Katachi::App::FileEntry> Files() const { return m_files; }
         Windows::Foundation::Collections::IVector<Windows::Foundation::IInspectable> OutputFormats() const { return m_formatNames; }
         Windows::Foundation::Collections::IVector<Windows::Foundation::IInspectable> CollisionPolicies() const { return m_collisionNames; }
+        Windows::Foundation::Collections::IVector<Windows::Foundation::IInspectable> NamingRules() const { return m_namingNames; }
         Windows::Foundation::Collections::IVector<hstring> InputExtensions() const { return m_inputExtensions; }
 
         int32_t SelectedFormatIndex() const { return m_formatIndex; }
@@ -25,6 +26,14 @@ namespace winrt::Katachi::App::implementation
 
         int32_t SelectedCollisionIndex() const { return m_collisionIndex; }
         void SelectedCollisionIndex(int32_t value);
+
+        int32_t SelectedNamingIndex() const { return m_namingIndex; }
+        void SelectedNamingIndex(int32_t value);
+
+        hstring NamePrefix() const { return m_namePrefix; }
+        void NamePrefix(hstring const& value);
+
+        bool IsPrefixEnabled() const;
 
         double Quality() const { return m_quality; }
         void Quality(double value);
@@ -75,6 +84,7 @@ namespace winrt::Katachi::App::implementation
         void AddOneFile(std::wstring const& path);
         bool IsSupportedInput(std::wstring const& path) const;
         Core::ImageFormat SelectedFormat() const;
+        Core::NamingRule SelectedNaming() const;
         Core::ConversionOptions BuildOptions() const;
 
         // 変換スレッドから DispatcherQueue 経由で呼ばれる。
@@ -89,10 +99,13 @@ namespace winrt::Katachi::App::implementation
         Windows::Foundation::Collections::IObservableVector<Katachi::App::FileEntry> m_files;
         Windows::Foundation::Collections::IVector<Windows::Foundation::IInspectable> m_formatNames;
         Windows::Foundation::Collections::IVector<Windows::Foundation::IInspectable> m_collisionNames;
+        Windows::Foundation::Collections::IVector<Windows::Foundation::IInspectable> m_namingNames;
         Windows::Foundation::Collections::IVector<hstring> m_inputExtensions;
 
         int32_t m_formatIndex = -1;
         int32_t m_collisionIndex = 1;  // 既定は Rename (CLAUDE.md §4.4)
+        int32_t m_namingIndex = 0;     // 既定は元の名前を維持 (docs/decisions.md D-032)
+        hstring m_namePrefix;
         double m_quality = 90.0;
         double m_resizeWidth = std::numeric_limits<double>::quiet_NaN();
         double m_resizeHeight = std::numeric_limits<double>::quiet_NaN();

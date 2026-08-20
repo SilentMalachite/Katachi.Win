@@ -30,6 +30,7 @@ namespace winrt::Katachi::App::Localization
     hstring ErrorText(Core::ConversionErrorKind kind);
     hstring SkipText(Core::OutputSkipReason reason);
     hstring CollisionText(Core::CollisionPolicy policy);
+    hstring NamingText(Core::NamingRule rule);
 
     // フォーマットの表示名。製品名や技術名であって訳す対象ではないので
     // .resw には置かない。

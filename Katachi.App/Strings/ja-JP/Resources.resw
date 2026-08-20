@@ -157,7 +157,7 @@
     <value>上書きする</value>
   </data>
   <data name="CollisionRename" xml:space="preserve">
-    <value>連番を付けて残す</value>
+    <value>別名で残す (末尾に (2))</value>
   </data>
   <data name="CollisionSkip" xml:space="preserve">
     <value>スキップする</value>
@@ -183,5 +183,26 @@
   </data>
   <data name="MessageProgress" xml:space="preserve">
     <value>{0} / {1} 件</value>
+  </data>
+  <data name="NamingLabel.Text" xml:space="preserve">
+    <value>出力ファイル名</value>
+  </data>
+  <data name="NamingCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>出力ファイル名の付け方</value>
+  </data>
+  <data name="PrefixBox.Header" xml:space="preserve">
+    <value>プレフィックス</value>
+  </data>
+  <data name="PrefixBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>連番の前に付けるプレフィックス</value>
+  </data>
+  <data name="NamingKeepOriginal" xml:space="preserve">
+    <value>元の名前を使う</value>
+  </data>
+  <data name="NamingSequential" xml:space="preserve">
+    <value>元の名前 + 連番 (_001)</value>
+  </data>
+  <data name="MessageInvalidPrefix" xml:space="preserve">
+    <value>プレフィックスには \ / : * ? " &lt; &gt; | を使えません。</value>
   </data>
 </root>

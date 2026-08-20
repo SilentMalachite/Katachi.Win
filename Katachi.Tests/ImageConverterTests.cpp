@@ -323,6 +323,38 @@ TEST_CASE("エンコーダを持たないフォーマットは変換前に弾く
     CHECK(FileCount(folder.Path()) == 1);  // 入力だけ
 }
 
+TEST_CASE("範囲外の品質は指定の不正として弾く", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 8, 8 });
+
+    ConversionOptions options = To(ImageFormat::Jpeg);
+    options.JpegQuality = 1.5f;
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.jpg"), false, options);
+
+    CHECK(result.Status == ConversionStatus::Failed);
+    CHECK(result.Error == ConversionErrorKind::InvalidOptions);
+    CHECK(FileCount(folder.Path()) == 1);  // 入力だけ
+}
+
+TEST_CASE("0 以下のリサイズ寸法は指定の不正として弾く", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 8, 8 });
+
+    ConversionOptions options = To(ImageFormat::Png);
+    options.Resize.Width = 0;
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.png"), false, options);
+
+    CHECK(result.Status == ConversionStatus::Failed);
+    CHECK(result.Error == ConversionErrorKind::InvalidOptions);
+    CHECK(FileCount(folder.Path()) == 1);
+}
+
 TEST_CASE("上書きを許さない場合は既存ファイルを壊さない", "[ImageConverter]")
 {
     TempFolder const folder;

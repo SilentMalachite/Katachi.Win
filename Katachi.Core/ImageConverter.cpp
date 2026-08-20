@@ -47,10 +47,11 @@ namespace Katachi::Core
             case OptionsError::UnsupportedTargetFormat:
                 return ConversionErrorKind::UnsupportedFormat;
 
-            // 品質とリサイズ寸法の不正は UI 側で入力できないはずの値であり、
-            // §4.6 の分類に該当するものが無い。
+            // 指定そのものが不正なケース (docs/decisions.md D-023)。
             case OptionsError::InvalidQuality:
             case OptionsError::InvalidResizeDimension:
+                return ConversionErrorKind::InvalidOptions;
+
             case OptionsError::None:
             default:
                 return ConversionErrorKind::Unknown;

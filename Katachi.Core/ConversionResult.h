@@ -26,6 +26,7 @@ namespace Katachi::Core
         FileNotFound,
         AccessDenied,
         UnsupportedFormat,
+        InvalidOptions,
         CorruptedInput,
         OutOfMemory,
         DiskFull,

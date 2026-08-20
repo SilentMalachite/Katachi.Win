@@ -69,6 +69,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="ConversionOptions.h" />
+    <ClInclude Include="ConversionResult.h" />
     <ClInclude Include="FormatProbe.h" />
     <ClInclude Include="ImageFormat.h" />
     <ClInclude Include="OutputNamer.h" />
@@ -76,6 +77,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConversionOptions.cpp" />
+    <ClCompile Include="ConversionResult.cpp" />
     <ClCompile Include="FormatProbe.cpp" />
     <ClCompile Include="ImageFormat.cpp" />
     <ClCompile Include="OutputNamer.cpp" />

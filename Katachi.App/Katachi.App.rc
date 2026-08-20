@@ -1,0 +1,43 @@
+﻿// Katachi.App のリソース: アプリアイコンとバージョン情報。
+// 内容は ASCII に限る。rc.exe にはソースの文字コードを指定する手段が無く、
+// 日本語を書くとシステムのコードページ (CP932) で解釈されるため
+// (docs/decisions.md D-030 と同じ理由)。
+
+#include <windows.h>
+
+// ID 1 が exe の既定アイコンになる。ウィンドウとタスクバーはこれを使う。
+1 ICON "Katachi.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+ FILEFLAGS VS_FF_DEBUG
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041104b0"
+        BEGIN
+            VALUE "CompanyName", "SilentMalachite"
+            VALUE "FileDescription", "Katachi - image format converter"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "Katachi.App"
+            VALUE "LegalCopyright", "Copyright (c) 2026 SilentMalachite. MIT License."
+            VALUE "OriginalFilename", "Katachi.App.exe"
+            VALUE "ProductName", "Katachi"
+            VALUE "ProductVersion", "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        // 0x0411 = ja-JP, 1200 = Unicode
+        VALUE "Translation", 0x411, 1200
+    END
+END

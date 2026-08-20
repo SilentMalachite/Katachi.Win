@@ -92,6 +92,10 @@
     <Manifest Include="app.manifest" />
   </ItemGroup>
   <ItemGroup>
+    <ResourceCompile Include="Katachi.App.rc" />
+    <Image Include="Katachi.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <PRIResource Include="Strings\ja-JP\Resources.resw" />
     <PRIResource Include="Strings\en-US\Resources.resw" />
   </ItemGroup>

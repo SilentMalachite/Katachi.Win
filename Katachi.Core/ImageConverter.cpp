@@ -50,6 +50,7 @@ namespace Katachi::Core
             // 指定そのものが不正なケース (docs/decisions.md D-023)。
             case OptionsError::InvalidQuality:
             case OptionsError::InvalidResizeDimension:
+            case OptionsError::InvalidNamePrefix:
                 return ConversionErrorKind::InvalidOptions;
 
             case OptionsError::None:

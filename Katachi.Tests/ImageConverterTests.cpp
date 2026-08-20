@@ -12,6 +12,7 @@ using Katachi::Core::ConversionResult;
 using Katachi::Core::ConversionStatus;
 using Katachi::Core::Convert;
 using Katachi::Core::ImageFormat;
+using Katachi::Core::NamingRule;
 using Katachi::Core::PixelSize;
 using TestImages::TempFolder;
 
@@ -395,4 +396,21 @@ TEST_CASE("失敗しても出力フォルダに一時ファイルを残さない
     REQUIRE(result.Status == ConversionStatus::Failed);
     CHECK(FileCount(folder.Path()) == 1);  // 入力だけ
     CHECK_FALSE(std::filesystem::exists(folder.Child(L"out.png")));
+}
+
+TEST_CASE("ファイル名に使えないプレフィックスは指定の不正として弾く", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 8, 8 });
+
+    ConversionOptions options = To(ImageFormat::Png);
+    options.Naming.Rule = NamingRule::Sequential;
+    options.Naming.Prefix = L"out:";
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.png"), false, options);
+
+    CHECK(result.Status == ConversionStatus::Failed);
+    CHECK(result.Error == ConversionErrorKind::InvalidOptions);
+    CHECK(FileCount(folder.Path()) == 1);
 }

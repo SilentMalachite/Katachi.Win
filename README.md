@@ -85,11 +85,23 @@ Windows App SDK のランタイムを同梱するため約 108 MB になりま�
 Katachi.Core/   変換ロジック。XAML に依存しない静的ライブラリ。テストの対象はここだけ。
 Katachi.Tests/  Catch2 による Katachi.Core のテスト。
 Katachi.App/    WinUI 3 のデスクトップアプリ。Core を呼ぶだけの薄い層。
-docs/           設計判断の記録。
+docs/           設計判断の記録、受け入れ基準、カバレッジの測り方、画面写真。
 ```
 
 依存の方向は `Katachi.App → Katachi.Core`、`Katachi.Tests → Katachi.Core` の一方向だけです。
 `Katachi.Core` は Windows SDK と C++/WinRT にしか依存しません。
+
+## 貢献
+
+不具合の報告や提案は Issue へどうぞ。手を動かす前に
+[CONTRIBUTING.md](CONTRIBUTING.md) を読んでください。ビルド要件、テストの書き方、
+守ってほしい設計上の制約(とくに Qt 版のコードを参照しないこと)をまとめています。
+
+- 変更履歴: [CHANGELOG.md](CHANGELOG.md)
+- 設計判断の記録: [docs/decisions.md](docs/decisions.md)
+- 受け入れ基準の確認状況: [docs/acceptance.md](docs/acceptance.md)
+- 脆弱性の報告: [SECURITY.md](SECURITY.md)(公開の Issue には書かないでください)
+- 行動規範: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## ライセンス
 

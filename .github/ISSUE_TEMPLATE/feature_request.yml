@@ -1,0 +1,45 @@
+name: 機能の提案
+description: こういう機能がほしい、という提案
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        次のものは意図的にスコープ外としています(`CLAUDE.md` §2)。
+        画像編集(トリミング・補正・フィルタ)、RAW 現像、PDF 入出力、
+        クラウド連携・テレメトリ・自動更新、外部画像ライブラリの導入。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: どんなときに困りますか
+      description: 解決したい状況を、機能の形にする前の段階で書いてください。
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: どうなると良いですか
+      description: 案があれば。無ければ空欄で構いません。
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 関係する部分
+      options:
+        - 変換ロジック (Katachi.Core)
+        - 画面 (Katachi.App)
+        - 対応フォーマット
+        - 出力ファイル名
+        - アクセシビリティ
+        - その他
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確認
+      options:
+        - label: 外部の画像処理ライブラリを必要としない案である(または代替が本当に無いことを説明できる)

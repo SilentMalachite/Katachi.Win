@@ -1,0 +1,66 @@
+name: 不具合の報告
+description: 変換に失敗する、落ちる、表示がおかしいなど
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        脆弱性の報告はここではなく [Security Advisories](https://github.com/SilentMalachite/Katachi.Win/security/advisories/new) からお願いします。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 何が起きましたか
+      description: 期待した結果と、実際に起きたことを書いてください。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1. PNG を 3 枚ドロップする
+        2. 出力フォーマットを JPEG にする
+        3. 「変換する」を押す
+        4. 2 枚目で失敗する
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Katachi のバージョン
+      description: exe を右クリック → プロパティ → 詳細 に表示されます。
+      placeholder: "1.0.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows のバージョン
+      description: 設定 → システム → バージョン情報、または winver で確認できます。
+      placeholder: "Windows 11 24H2 (26100.1234)"
+    validations:
+      required: true
+
+  - type: input
+    id: formats
+    attributes:
+      label: 入力と出力のフォーマット
+      placeholder: "HEIC → JPEG"
+
+  - type: textarea
+    id: message
+    attributes:
+      label: 画面に出たメッセージ
+      description: 一覧の行に出た理由や、InfoBar の文言をそのまま貼ってください。
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確認
+      options:
+        - label: 同じ入力ファイルを別のアプリ(フォト等)で開けることを確認した
+        - label: WebP や AVIF への出力ではない(WIC にエンコーダが無いため対応できません)

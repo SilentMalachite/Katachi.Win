@@ -71,6 +71,7 @@
     <ClInclude Include="ConversionOptions.h" />
     <ClInclude Include="ConversionResult.h" />
     <ClInclude Include="FormatProbe.h" />
+    <ClInclude Include="ImageConverter.h" />
     <ClInclude Include="ImageFormat.h" />
     <ClInclude Include="OutputNamer.h" />
     <ClInclude Include="pch.h" />
@@ -79,6 +80,7 @@
     <ClCompile Include="ConversionOptions.cpp" />
     <ClCompile Include="ConversionResult.cpp" />
     <ClCompile Include="FormatProbe.cpp" />
+    <ClCompile Include="ImageConverter.cpp" />
     <ClCompile Include="ImageFormat.cpp" />
     <ClCompile Include="OutputNamer.cpp" />
     <ClCompile Include="pch.cpp">

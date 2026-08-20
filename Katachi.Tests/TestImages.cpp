@@ -183,16 +183,28 @@ namespace TestImages
 
     std::wstring WriteCorruptedFile(std::wstring_view const path, ImageFormat const format)
     {
+        // 小さい画像にして、署名や IHDR 相当のヘッダごと潰れるようにする。
         WriteImage(path, format, PixelSize{ 32, 32 });
 
         std::filesystem::path const file{ path };
         auto const size = static_cast<std::streamoff>(std::filesystem::file_size(file));
-        std::streamoff const keep = size / 4;  // ヘッダは残し、以降を潰す
+        std::streamoff const keep = size / 4;
 
         std::fstream stream{ file, std::ios::binary | std::ios::in | std::ios::out };
         stream.seekp(keep);
         std::vector<char> const garbage(static_cast<size_t>(size - keep), static_cast<char>(0xA5));
         stream.write(garbage.data(), static_cast<std::streamsize>(garbage.size()));
+
+        return std::wstring{ path };
+    }
+
+    std::wstring WriteTruncatedFile(std::wstring_view const path, ImageFormat const format)
+    {
+        WriteImage(path, format, PixelSize{ 256, 256 });
+
+        std::filesystem::path const file{ path };
+        auto const size = std::filesystem::file_size(file);
+        std::filesystem::resize_file(file, size / 3);  // ヘッダは無傷のまま本体を欠く
 
         return std::wstring{ path };
     }

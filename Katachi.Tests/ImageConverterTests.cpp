@@ -1,0 +1,202 @@
+#include "third_party/catch2/catch_amalgamated.hpp"
+
+#include "TestImages.h"
+
+#include <ImageConverter.h>
+
+#include <filesystem>
+
+using Katachi::Core::ConversionErrorKind;
+using Katachi::Core::ConversionOptions;
+using Katachi::Core::ConversionResult;
+using Katachi::Core::ConversionStatus;
+using Katachi::Core::Convert;
+using Katachi::Core::ImageFormat;
+using Katachi::Core::PixelSize;
+using TestImages::TempFolder;
+
+namespace
+{
+    ConversionOptions To(ImageFormat const format)
+    {
+        ConversionOptions options;
+        options.TargetFormat = format;
+        return options;
+    }
+
+    size_t FileCount(std::wstring_view const folder)
+    {
+        size_t count = 0;
+        for (auto const& entry : std::filesystem::directory_iterator{ folder })
+        {
+            count += entry.is_regular_file() ? 1 : 0;
+        }
+        return count;
+    }
+}
+
+TEST_CASE("PNG から各フォーマットへ変換でき、出力を再デコードできる", "[ImageConverter]")
+{
+    ImageFormat const target = GENERATE(ImageFormat::Png, ImageFormat::Jpeg, ImageFormat::Bmp,
+                                        ImageFormat::Gif, ImageFormat::Tiff, ImageFormat::JpegXr);
+    CAPTURE(static_cast<int>(target));
+
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 24, 16 });
+    std::wstring const output = folder.Child(std::wstring{ L"out" } +
+        std::wstring{ Katachi::Core::DefaultExtension(target) });
+
+    ConversionResult const result = Convert(input, output, false, To(target));
+
+    CHECK(result.Status == ConversionStatus::Succeeded);
+    CHECK(result.Error == ConversionErrorKind::None);
+    CHECK(result.OutputPath == output);
+    REQUIRE(std::filesystem::exists(output));
+    CHECK(TestImages::CanDecode(output));
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 24, 16 });
+}
+
+TEST_CASE("JPEG の品質を下げると出力が小さくなる", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 256, 256 });
+
+    ConversionOptions low = To(ImageFormat::Jpeg);
+    low.JpegQuality = 0.1f;
+    ConversionOptions high = To(ImageFormat::Jpeg);
+    high.JpegQuality = 1.0f;
+
+    std::wstring const lowPath = folder.Child(L"low.jpg");
+    std::wstring const highPath = folder.Child(L"high.jpg");
+
+    REQUIRE(Convert(input, lowPath, false, low).Status == ConversionStatus::Succeeded);
+    REQUIRE(Convert(input, highPath, false, high).Status == ConversionStatus::Succeeded);
+
+    CHECK(std::filesystem::file_size(lowPath) < std::filesystem::file_size(highPath));
+}
+
+TEST_CASE("拡張子と中身が食い違う入力も内容に従って変換する", "[ImageConverter]")
+{
+    TempFolder const folder;
+    // 中身は PNG、名前は .jpg (docs/decisions.md D-021)
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"mislabeled.jpg"), ImageFormat::Png, PixelSize{ 12, 12 });
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.png"), false, To(ImageFormat::Png));
+
+    CHECK(result.Status == ConversionStatus::Succeeded);
+    CHECK(TestImages::ReadSize(result.OutputPath) == PixelSize{ 12, 12 });
+}
+
+TEST_CASE("存在しない入力はファイル未検出として返る", "[ImageConverter]")
+{
+    TempFolder const folder;
+
+    ConversionResult const result = Convert(
+        folder.Child(L"missing.png"), folder.Child(L"out.png"), false, To(ImageFormat::Png));
+
+    CHECK(result.Status == ConversionStatus::Failed);
+    CHECK(result.Error == ConversionErrorKind::FileNotFound);
+}
+
+TEST_CASE("0 バイトの入力は例外を漏らさず失敗として返る", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteZeroByteFile(folder.Child(L"empty.png"));
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.png"), false, To(ImageFormat::Png));
+
+    CAPTURE(static_cast<int>(result.Error), result.RawHresult.value);
+    CHECK(result.Status == ConversionStatus::Failed);
+    CHECK(result.Error == ConversionErrorKind::UnsupportedFormat);
+}
+
+TEST_CASE("ヘッダごと壊れた入力は例外を漏らさず失敗として返る", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteCorruptedFile(folder.Child(L"broken.png"), ImageFormat::Png);
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.png"), false, To(ImageFormat::Png));
+
+    CAPTURE(static_cast<int>(result.Error), result.RawHresult.value);
+    CHECK(result.Status == ConversionStatus::Failed);
+    // WIC はヘッダを判別できないと「対応するコーデックが無い」と答える。
+    CHECK(result.Error == ConversionErrorKind::UnsupportedFormat);
+}
+
+TEST_CASE("本体が途中で切れた入力でも例外を漏らさない", "[ImageConverter]")
+{
+    ImageFormat const source = GENERATE(ImageFormat::Png, ImageFormat::Jpeg);
+    CAPTURE(static_cast<int>(source));
+
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteTruncatedFile(
+        folder.Child(std::wstring{ L"cut" } + std::wstring{ Katachi::Core::DefaultExtension(source) }), source);
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.png"), false, To(ImageFormat::Png));
+
+    CAPTURE(static_cast<int>(result.Error), result.RawHresult.value);
+    // WIC が読めるところまで読んで成功することもある。どちらでも結果は返り、種別は分類済みであること。
+    CHECK(result.Status != ConversionStatus::Skipped);
+    if (result.Status == ConversionStatus::Failed)
+    {
+        CHECK(result.Error != ConversionErrorKind::Unknown);
+    }
+}
+
+TEST_CASE("エンコーダを持たないフォーマットは変換前に弾く", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 8, 8 });
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.webp"), false, To(ImageFormat::WebP));
+
+    CHECK(result.Status == ConversionStatus::Failed);
+    CHECK(result.Error == ConversionErrorKind::UnsupportedFormat);
+    CHECK(FileCount(folder.Path()) == 1);  // 入力だけ
+}
+
+TEST_CASE("上書きを許さない場合は既存ファイルを壊さない", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 8, 8 }, 0xFF3366CCu);
+    std::wstring const output = TestImages::WriteImage(
+        folder.Child(L"out.png"), ImageFormat::Png, PixelSize{ 40, 40 }, 0xFFFF0000u);
+
+    ConversionResult const result = Convert(input, output, false, To(ImageFormat::Png));
+
+    CHECK(result.Status == ConversionStatus::Failed);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 40, 40 });
+    CHECK(FileCount(folder.Path()) == 2);  // 一時ファイルが残らない
+}
+
+TEST_CASE("上書きを許す場合は既存ファイルを置き換える", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 8, 8 });
+    std::wstring const output = TestImages::WriteImage(
+        folder.Child(L"out.png"), ImageFormat::Png, PixelSize{ 40, 40 });
+
+    ConversionResult const result = Convert(input, output, true, To(ImageFormat::Png));
+
+    CHECK(result.Status == ConversionStatus::Succeeded);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 8, 8 });
+    CHECK(FileCount(folder.Path()) == 2);
+}
+
+TEST_CASE("失敗しても出力フォルダに一時ファイルを残さない", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteCorruptedFile(folder.Child(L"broken.png"), ImageFormat::Png);
+
+    ConversionResult const result = Convert(input, folder.Child(L"out.png"), false, To(ImageFormat::Png));
+
+    REQUIRE(result.Status == ConversionStatus::Failed);
+    CHECK(FileCount(folder.Path()) == 1);  // 入力だけ
+    CHECK_FALSE(std::filesystem::exists(folder.Child(L"out.png")));
+}

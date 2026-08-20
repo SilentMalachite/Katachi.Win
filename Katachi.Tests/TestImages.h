@@ -48,8 +48,12 @@ namespace TestImages
 
     std::wstring WriteZeroByteFile(std::wstring_view path);
 
-    // 正しいヘッダを残したまま後半を潰したファイル。
+    // ヘッダごと壊してデコーダに判別できなくしたファイル。
     std::wstring WriteCorruptedFile(std::wstring_view path, Katachi::Core::ImageFormat format);
+
+    // ヘッダは正しく、本体が途中で切れたファイル。
+    // WIC は寛容なため、これがデコードできるかどうかはコーデック次第。
+    std::wstring WriteTruncatedFile(std::wstring_view path, Katachi::Core::ImageFormat format);
 
     bool CanDecode(std::wstring_view path);
 

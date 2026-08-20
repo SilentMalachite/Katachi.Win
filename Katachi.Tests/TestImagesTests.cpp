@@ -63,13 +63,22 @@ TEST_CASE("0 バイトファイルはデコードできない", "[TestImages]")
     CHECK_FALSE(TestImages::CanDecode(path));
 }
 
-TEST_CASE("破損ファイルはデコードできない", "[TestImages]")
+TEST_CASE("ヘッダごと壊したファイルはデコードできない", "[TestImages]")
 {
     TempFolder const folder;
     std::wstring const path = TestImages::WriteCorruptedFile(folder.Child(L"broken.png"), ImageFormat::Png);
 
     CHECK(std::filesystem::file_size(path) > 0u);
     CHECK_FALSE(TestImages::CanDecode(path));
+}
+
+TEST_CASE("本体を切り落としたファイルはヘッダから寸法だけは読める", "[TestImages]")
+{
+    TempFolder const folder;
+    std::wstring const path = TestImages::WriteTruncatedFile(folder.Child(L"cut.png"), ImageFormat::Png);
+
+    CHECK(std::filesystem::file_size(path) > 0u);
+    CHECK(TestImages::ReadSize(path) == PixelSize{ 256, 256 });
 }
 
 TEST_CASE("拡張子と中身が食い違うファイルも内容に従って読める", "[TestImages]")

@@ -160,6 +160,68 @@ TEST_CASE("EXIF で回る画像のリサイズは表示上の寸法で指定す�
     CHECK(TestImages::ReadSize(output) == PixelSize{ 10, 20 });
 }
 
+TEST_CASE("アルファを持てない出力では背景色と合成する", "[ImageConverter]")
+{
+    ImageFormat const target = GENERATE(ImageFormat::Jpeg, ImageFormat::Bmp, ImageFormat::Gif);
+    CAPTURE(static_cast<int>(target));
+
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteHalfTransparentImage(
+        folder.Child(L"alpha.png"), ImageFormat::Png, PixelSize{ 32, 16 }, 0xFF3366CCu);
+
+    std::wstring const output = folder.Child(std::wstring{ L"out" } +
+        std::wstring{ Katachi::Core::DefaultExtension(target) });
+    REQUIRE(Convert(input, output, false, To(target)).Status == ConversionStatus::Succeeded);
+
+    // 既定の背景は不透明の白 (ConversionOptions::AlphaBackground)。
+    CHECK(TestImages::ColorsClose(TestImages::ReadPixel(output, 24, 8), 0xFFFFFFFFu, 8));
+    CHECK(TestImages::ColorsClose(TestImages::ReadPixel(output, 8, 8), 0xFF3366CCu, 8));
+}
+
+TEST_CASE("背景色を指定すると透明部分がその色になる", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteHalfTransparentImage(
+        folder.Child(L"alpha.png"), ImageFormat::Png, PixelSize{ 32, 16 }, 0xFF3366CCu);
+
+    ConversionOptions options = To(ImageFormat::Jpeg);
+    options.AlphaBackground = 0xFFFF0000u;
+
+    std::wstring const output = folder.Child(L"out.jpg");
+    REQUIRE(Convert(input, output, false, options).Status == ConversionStatus::Succeeded);
+
+    CHECK(TestImages::ColorsClose(TestImages::ReadPixel(output, 24, 8), 0xFFFF0000u, 8));
+}
+
+TEST_CASE("アルファを持てる出力では透明のまま残す", "[ImageConverter]")
+{
+    ImageFormat const target = GENERATE(ImageFormat::Png, ImageFormat::Tiff);
+    CAPTURE(static_cast<int>(target));
+
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteHalfTransparentImage(
+        folder.Child(L"alpha.png"), ImageFormat::Png, PixelSize{ 32, 16 }, 0xFF3366CCu);
+
+    std::wstring const output = folder.Child(std::wstring{ L"out" } +
+        std::wstring{ Katachi::Core::DefaultExtension(target) });
+    REQUIRE(Convert(input, output, false, To(target)).Status == ConversionStatus::Succeeded);
+
+    CHECK((TestImages::ReadPixel(output, 24, 8) >> 24) == 0u);
+    CHECK(TestImages::ReadPixel(output, 8, 8) == 0xFF3366CCu);
+}
+
+TEST_CASE("不透明な入力は合成しても色が変わらない", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"opaque.png"), ImageFormat::Png, PixelSize{ 16, 16 }, 0xFF3366CCu);
+
+    std::wstring const output = folder.Child(L"out.bmp");
+    REQUIRE(Convert(input, output, false, To(ImageFormat::Bmp)).Status == ConversionStatus::Succeeded);
+
+    CHECK(TestImages::ReadPixel(output, 8, 8) == 0xFF3366CCu);
+}
+
 TEST_CASE("EXIF の向きをピクセルに焼き込む", "[ImageConverter]")
 {
     TempFolder const folder;

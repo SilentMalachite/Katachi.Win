@@ -144,3 +144,17 @@ TEST_CASE("デコーダ ID は WebP を含み AVIF を含まない", "[ImageForm
     CHECK_FALSE(DecoderIdFor(ImageFormat::Avif).has_value());
     CHECK_FALSE(DecoderIdFor(ImageFormat::Unknown).has_value());
 }
+
+TEST_CASE("アルファを保持できるフォーマットを区別する", "[ImageFormat]")
+{
+    // docs/decisions.md D-019
+    CHECK(Katachi::Core::SupportsAlpha(ImageFormat::Png));
+    CHECK(Katachi::Core::SupportsAlpha(ImageFormat::Tiff));
+    CHECK(Katachi::Core::SupportsAlpha(ImageFormat::JpegXr));
+    CHECK(Katachi::Core::SupportsAlpha(ImageFormat::Heif));
+
+    CHECK_FALSE(Katachi::Core::SupportsAlpha(ImageFormat::Jpeg));
+    CHECK_FALSE(Katachi::Core::SupportsAlpha(ImageFormat::Bmp));
+    CHECK_FALSE(Katachi::Core::SupportsAlpha(ImageFormat::Gif));
+    CHECK_FALSE(Katachi::Core::SupportsAlpha(ImageFormat::Unknown));
+}

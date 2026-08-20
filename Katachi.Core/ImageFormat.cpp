@@ -83,6 +83,29 @@ namespace Katachi::Core
         return ImageFormat::Unknown;
     }
 
+    bool SupportsAlpha(ImageFormat const format) noexcept
+    {
+        switch (format)
+        {
+        case ImageFormat::Png:
+        case ImageFormat::Tiff:
+        case ImageFormat::JpegXr:
+        case ImageFormat::Heif:
+            return true;
+
+        // BMP と GIF は理屈上は透過を持てるが、SoftwareBitmap を経由すると
+        // 実質失われる。中途半端な結果を出さず合成側に倒す (D-019)。
+        case ImageFormat::Jpeg:
+        case ImageFormat::Bmp:
+        case ImageFormat::Gif:
+        case ImageFormat::WebP:
+        case ImageFormat::Avif:
+        case ImageFormat::Unknown:
+        default:
+            return false;
+        }
+    }
+
     std::wstring_view DefaultExtension(ImageFormat format) noexcept
     {
         switch (format)

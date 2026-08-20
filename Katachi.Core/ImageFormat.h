@@ -30,6 +30,10 @@ namespace Katachi::Core
     // 先頭のドットは省略可、大文字小文字は無視する。該当なしは Unknown。
     ImageFormat FormatFromExtension(std::wstring_view extension);
 
+    // アルファチャンネルを保持したまま出力できるフォーマットか
+    // (docs/decisions.md D-019)。false のものへ出力するときは背景色と合成する。
+    bool SupportsAlpha(ImageFormat format) noexcept;
+
     // 出力時に使う既定の拡張子。先頭にドットを含む。Unknown は空を返す。
     std::wstring_view DefaultExtension(ImageFormat format) noexcept;
 

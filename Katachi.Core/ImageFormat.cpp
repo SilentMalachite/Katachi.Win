@@ -60,6 +60,25 @@ namespace Katachi::Core
         }
     }
 
+    std::vector<std::wstring> KnownExtensions(ImageFormat const format)
+    {
+        std::vector<std::wstring> extensions;
+        if (format == ImageFormat::Unknown)
+        {
+            return extensions;
+        }
+
+        for (ExtensionEntry const& entry : kExtensions)
+        {
+            if (entry.Format == format)
+            {
+                extensions.emplace_back(L"." + std::wstring{ entry.Extension });
+            }
+        }
+
+        return extensions;
+    }
+
     ImageFormat FormatFromExtension(std::wstring_view extension)
     {
         if (!extension.empty() && extension.front() == L'.')

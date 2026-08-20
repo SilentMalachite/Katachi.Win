@@ -92,6 +92,10 @@
     <Manifest Include="app.manifest" />
   </ItemGroup>
   <ItemGroup>
+    <PRIResource Include="Strings\ja-JP\Resources.resw" />
+    <PRIResource Include="Strings\en-US\Resources.resw" />
+  </ItemGroup>
+  <ItemGroup>
     <ApplicationDefinition Include="App.xaml">
       <SubType>Designer</SubType>
     </ApplicationDefinition>
@@ -100,10 +104,16 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <Midl Include="ViewModels\FileEntry.idl" />
+    <Midl Include="ViewModels\MainViewModel.idl" />
     <Midl Include="MainWindow.idl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
+    <ClInclude Include="Localization.h" />
+    <ClInclude Include="Settings.h" />
+    <ClInclude Include="ViewModels\FileEntry.h" />
+    <ClInclude Include="ViewModels\MainViewModel.h" />
     <ClInclude Include="App.xaml.h">
       <DependentUpon>App.xaml</DependentUpon>
     </ClInclude>
@@ -115,6 +125,10 @@
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Localization.cpp" />
+    <ClCompile Include="Settings.cpp" />
+    <ClCompile Include="ViewModels\FileEntry.cpp" />
+    <ClCompile Include="ViewModels\MainViewModel.cpp" />
     <ClCompile Include="App.xaml.cpp">
       <DependentUpon>App.xaml</DependentUpon>
     </ClCompile>

@@ -3,6 +3,8 @@
 #include "App.xaml.h"
 #include "MainWindow.xaml.h"
 
+#include <string>
+
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
 
@@ -10,16 +12,11 @@ namespace winrt::Katachi::App::implementation
 {
     App::App()
     {
-#if defined _DEBUG && !defined DISABLE_XAML_GENERATED_BREAK_ON_UNHANDLED_EXCEPTION
+        // HRESULT の生値はユーザーに見せないが、ログには残す (CLAUDE.md §4.6)。
         UnhandledException([](IInspectable const&, UnhandledExceptionEventArgs const& e)
         {
-            if (IsDebuggerPresent())
-            {
-                auto message = e.Message();
-                __debugbreak();
-            }
+            OutputDebugStringW((std::wstring{ L"[Katachi] " } + std::wstring{ e.Message() } + L"\n").c_str());
         });
-#endif
     }
 
     void App::OnLaunched(LaunchActivatedEventArgs const&)

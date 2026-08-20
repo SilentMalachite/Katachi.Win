@@ -4,7 +4,10 @@
 
 #include <winrt/Windows.Graphics.Imaging.h>
 
+#include <algorithm>
 #include <array>
+#include <string>
+#include <vector>
 
 using Katachi::Core::ImageFormat;
 using Katachi::Core::FormatFromExtension;
@@ -157,4 +160,47 @@ TEST_CASE("アルファを保持できるフォーマットを区別する", "[I
     CHECK_FALSE(Katachi::Core::SupportsAlpha(ImageFormat::Bmp));
     CHECK_FALSE(Katachi::Core::SupportsAlpha(ImageFormat::Gif));
     CHECK_FALSE(Katachi::Core::SupportsAlpha(ImageFormat::Unknown));
+}
+
+TEST_CASE("KnownExtensions は入力として受け付ける拡張子をすべて返す", "[ImageFormat]")
+{
+    std::vector<std::wstring> const jpeg = Katachi::Core::KnownExtensions(ImageFormat::Jpeg);
+
+    auto const has = [&jpeg](std::wstring_view const extension)
+    {
+        return std::find(jpeg.begin(), jpeg.end(), extension) != jpeg.end();
+    };
+
+    CHECK(has(L".jpg"));
+    CHECK(has(L".jpeg"));
+    CHECK(has(L".jpe"));
+    CHECK(has(L".jfif"));
+    CHECK_FALSE(has(L".png"));
+}
+
+TEST_CASE("KnownExtensions が返す拡張子は元のフォーマットに戻る", "[ImageFormat]")
+{
+    ImageFormat const format = GENERATE(ImageFormat::Png, ImageFormat::Jpeg, ImageFormat::Bmp,
+                                        ImageFormat::Gif, ImageFormat::Tiff, ImageFormat::JpegXr,
+                                        ImageFormat::Heif, ImageFormat::WebP, ImageFormat::Avif);
+    CAPTURE(static_cast<int>(format));
+
+    std::vector<std::wstring> const extensions = Katachi::Core::KnownExtensions(format);
+    REQUIRE_FALSE(extensions.empty());
+
+    for (std::wstring const& extension : extensions)
+    {
+        CAPTURE(extension);
+        CHECK(extension.front() == L'.');
+        CHECK(Katachi::Core::FormatFromExtension(extension) == format);
+    }
+
+    // 既定の出力拡張子も候補に含まれる。
+    CHECK(std::find(extensions.begin(), extensions.end(),
+                    Katachi::Core::DefaultExtension(format)) != extensions.end());
+}
+
+TEST_CASE("KnownExtensions は Unknown に対して空を返す", "[ImageFormat]")
+{
+    CHECK(Katachi::Core::KnownExtensions(ImageFormat::Unknown).empty());
 }

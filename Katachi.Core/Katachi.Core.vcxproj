@@ -89,5 +89,10 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <!-- Katachi.App が Windows App SDK 由来の C++/WinRT を使うため、同じ版に揃える。
+         版が違うと LNK2038 (C++/WinRT version の不一致) で結合できない。→ docs/decisions.md D-027 -->
+    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="2.0.250303.1" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

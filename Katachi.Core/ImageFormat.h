@@ -6,7 +6,9 @@
 #include <winrt/base.h>
 
 #include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace Katachi::Core
 {
@@ -36,6 +38,10 @@ namespace Katachi::Core
 
     // 出力時に使う既定の拡張子。先頭にドットを含む。Unknown は空を返す。
     std::wstring_view DefaultExtension(ImageFormat format) noexcept;
+
+    // 入力として受け付ける拡張子。先頭にドットを含み、小文字で返す。
+    // 出力側は DefaultExtension の 1 つに固定する (docs/decisions.md D-016)。
+    std::vector<std::wstring> KnownExtensions(ImageFormat format);
 
     // エンコーダの GUID。WIC にエンコーダが存在しない WebP / AVIF は nullopt。
     std::optional<winrt::guid> EncoderIdFor(ImageFormat format);

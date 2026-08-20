@@ -1,0 +1,187 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- x:Uid から引く分。名前は "<x:Uid>.<プロパティ>"。 -->
+  <data name="FilesHeader.Text" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="SettingsHeader.Text" xml:space="preserve">
+    <value>変換設定</value>
+  </data>
+  <data name="DropHint.Text" xml:space="preserve">
+    <value>ここに画像ファイルをドロップするか、「ファイルを追加」を押してください。</value>
+  </data>
+
+  <data name="AddFilesButton.Content" xml:space="preserve">
+    <value>ファイルを追加</value>
+  </data>
+  <data name="RemoveSelectedButton.Content" xml:space="preserve">
+    <value>選択を削除</value>
+  </data>
+  <data name="ClearFilesButton.Content" xml:space="preserve">
+    <value>すべて削除</value>
+  </data>
+  <data name="BrowseFolderButton.Content" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="BrowseFolderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>出力先フォルダを選ぶ</value>
+  </data>
+  <data name="ConvertButton.Content" xml:space="preserve">
+    <value>変換する</value>
+  </data>
+  <data name="CancelButton.Content" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+
+  <data name="OutputFormatLabel.Text" xml:space="preserve">
+    <value>出力フォーマット</value>
+  </data>
+  <data name="OutputFormatCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>出力フォーマット</value>
+  </data>
+  <data name="QualityLabel.Text" xml:space="preserve">
+    <value>画質</value>
+  </data>
+  <data name="QualitySlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>画質</value>
+  </data>
+  <data name="ResizeLabel.Text" xml:space="preserve">
+    <value>リサイズ</value>
+  </data>
+  <data name="ResizeHint.Text" xml:space="preserve">
+    <value>空欄にすると元の寸法のままにします。</value>
+  </data>
+  <data name="WidthBox.Header" xml:space="preserve">
+    <value>幅</value>
+  </data>
+  <data name="WidthBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>リサイズ後の幅</value>
+  </data>
+  <data name="HeightBox.Header" xml:space="preserve">
+    <value>高さ</value>
+  </data>
+  <data name="HeightBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>リサイズ後の高さ</value>
+  </data>
+  <data name="AspectCheck.Content" xml:space="preserve">
+    <value>アスペクト比を維持する</value>
+  </data>
+  <data name="OutputFolderLabel.Text" xml:space="preserve">
+    <value>出力先フォルダ</value>
+  </data>
+
+  <data name="CollisionLabel.Text" xml:space="preserve">
+    <value>同名ファイルがあるとき</value>
+  </data>
+  <data name="CollisionCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>同名ファイルがあるときの動作</value>
+  </data>
+
+  <data name="FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>変換するファイルの一覧</value>
+  </data>
+  <data name="ConversionProgress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>変換の進捗</value>
+  </data>
+
+  <!-- コードから引く分。エラー文言を C++ 内に書かないため (CLAUDE.md §4.6)。 -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>Katachi</value>
+  </data>
+
+  <data name="StatusPending" xml:space="preserve">
+    <value>未処理</value>
+  </data>
+  <data name="StatusConverting" xml:space="preserve">
+    <value>変換中</value>
+  </data>
+  <data name="StatusSucceeded" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="StatusSkipped" xml:space="preserve">
+    <value>スキップ</value>
+  </data>
+  <data name="StatusFailed" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+
+  <data name="ErrorFileNotFound" xml:space="preserve">
+    <value>ファイルが見つかりません。</value>
+  </data>
+  <data name="ErrorAccessDenied" xml:space="preserve">
+    <value>ファイルを開く権限がありません。</value>
+  </data>
+  <data name="ErrorUnsupportedFormat" xml:space="preserve">
+    <value>このフォーマットには対応していません。</value>
+  </data>
+  <data name="ErrorInvalidOptions" xml:space="preserve">
+    <value>変換の指定が正しくありません。</value>
+  </data>
+  <data name="ErrorCorruptedInput" xml:space="preserve">
+    <value>ファイルが壊れているか、画像として読めません。</value>
+  </data>
+  <data name="ErrorOutOfMemory" xml:space="preserve">
+    <value>メモリが足りません。</value>
+  </data>
+  <data name="ErrorDiskFull" xml:space="preserve">
+    <value>保存先の空き容量が足りません。</value>
+  </data>
+  <data name="ErrorCancelled" xml:space="preserve">
+    <value>中断しました。</value>
+  </data>
+  <data name="ErrorUnknown" xml:space="preserve">
+    <value>原因の分からないエラーが起きました。</value>
+  </data>
+
+  <data name="SkipSameAsInput" xml:space="preserve">
+    <value>入力と同じファイルになるため。</value>
+  </data>
+  <data name="SkipCollisionPolicySkip" xml:space="preserve">
+    <value>同じ名前のファイルが既にあるため。</value>
+  </data>
+
+  <data name="CollisionOverwrite" xml:space="preserve">
+    <value>上書きする</value>
+  </data>
+  <data name="CollisionRename" xml:space="preserve">
+    <value>連番を付けて残す</value>
+  </data>
+  <data name="CollisionSkip" xml:space="preserve">
+    <value>スキップする</value>
+  </data>
+
+  <data name="MessageNeedFiles" xml:space="preserve">
+    <value>変換するファイルを追加してください。</value>
+  </data>
+  <data name="MessageNeedOutputFolder" xml:space="preserve">
+    <value>出力先フォルダを選んでください。</value>
+  </data>
+  <data name="MessageNeedFormat" xml:space="preserve">
+    <value>出力フォーマットを選んでください。</value>
+  </data>
+  <data name="MessageNoOutputFolder" xml:space="preserve">
+    <value>未選択</value>
+  </data>
+  <data name="MessageSummary" xml:space="preserve">
+    <value>完了 {0} 件、スキップ {1} 件、失敗 {2} 件。</value>
+  </data>
+  <data name="MessageCancelledSummary" xml:space="preserve">
+    <value>キャンセルしました。完了 {0} 件、スキップ {1} 件、失敗 {2} 件。</value>
+  </data>
+  <data name="MessageProgress" xml:space="preserve">
+    <value>{0} / {1} 件</value>
+  </data>
+</root>

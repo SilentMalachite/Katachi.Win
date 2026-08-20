@@ -1,8 +1,11 @@
+﻿import "ViewModels/MainViewModel.idl";
+
 namespace Katachi.App
 {
     [default_interface]
     runtimeclass MainWindow : Microsoft.UI.Xaml.Window
     {
         MainWindow();
+        MainViewModel ViewModel{ get; };
     }
 }

@@ -1,0 +1,16 @@
+﻿namespace Katachi.App
+{
+    // ファイル一覧の 1 行。生成は C++ 側からのみ行うため既定の構築子は公開しない。
+    [default_interface]
+    runtimeclass FileEntry : Microsoft.UI.Xaml.Data.INotifyPropertyChanged
+    {
+        String FileName{ get; };
+        String FolderPath{ get; };
+        String FullPath{ get; };
+
+        // 状態は色だけで表さない (CLAUDE.md §4.8)。字形と文言の両方を持つ。
+        String StatusGlyph{ get; };
+        String StatusText{ get; };
+        String Detail{ get; };
+    }
+}

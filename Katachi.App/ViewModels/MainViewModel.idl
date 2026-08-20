@@ -1,0 +1,49 @@
+﻿import "ViewModels/FileEntry.idl";
+
+namespace Katachi.App
+{
+    // 画面の状態と Katachi.Core の呼び出しを持つ。MainWindow は入力を渡すだけ。
+    [default_interface]
+    runtimeclass MainViewModel : Microsoft.UI.Xaml.Data.INotifyPropertyChanged
+    {
+        MainViewModel();
+
+        Windows.Foundation.Collections.IObservableVector<Katachi.App.FileEntry> Files{ get; };
+        Windows.Foundation.Collections.IVector<IInspectable> OutputFormats{ get; };
+        Windows.Foundation.Collections.IVector<IInspectable> CollisionPolicies{ get; };
+        // ファイルピッカーの絞り込みに使う。先頭にドットを含む。
+        Windows.Foundation.Collections.IVector<String> InputExtensions{ get; };
+
+        Int32 SelectedFormatIndex;
+        Int32 SelectedCollisionIndex;
+        Double Quality;
+        Boolean IsQualityEnabled{ get; };
+
+        // 未指定は NaN。NumberBox の空欄がそのまま入る。
+        Double ResizeWidth;
+        Double ResizeHeight;
+        Boolean MaintainAspectRatio;
+
+        String OutputFolder{ get; };
+        String OutputFolderDisplay{ get; };
+
+        Boolean IsBusy{ get; };
+        Boolean IsIdle{ get; };
+        Boolean HasFiles{ get; };
+        Double ProgressValue{ get; };
+        Double ProgressMaximum{ get; };
+        String ProgressText{ get; };
+        String StatusMessage{ get; };
+        Boolean HasStatusMessage{ get; };
+
+        // フォルダが混ざっていれば直下の対応ファイルだけを取り込む (CLAUDE.md §4.5)。
+        void AddPaths(Windows.Foundation.Collections.IVectorView<String> paths);
+        void RemoveEntries(Windows.Foundation.Collections.IVectorView<IInspectable> entries);
+        void ClearFiles();
+        void SetOutputFolder(String path);
+
+        void StartConversion();
+        void Cancel();
+        void SaveSettings();
+    }
+}

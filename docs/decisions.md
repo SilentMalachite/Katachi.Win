@@ -162,3 +162,27 @@
 - VS の C++ ビルドで XAML を処理する導線 (`BeforeClCompileTargets` への `MarkupCompilePass1` 追加など) は、AppContainer 用の props からしか有効にならない。デスクトップ構成では `_CppCommonExtensionTargets` を自分で指す必要がある。
 - そこで指す VC 付属の `WindowsXaml\v18.0\8.2` は UWP 時代のもので、`MarkupCompilePass1/2` に `Language="$(Language)"` (= `C++`) を渡す。結果として C++/CX のコードが生成され、CLAUDE.md §1 の「C++/CX 使用禁止」に反するどころかビルドが通らない。
 - WinUI パッケージ側の同名ターゲットは `Language="$(XamlLanguage)"` (= `CppWinRT`) を渡すので、`Microsoft.Cpp.targets` の後で同内容の `build\` 側を読み直して定義を上書きする。同じパスの再インポートは MSBuild に無視されるため、`buildTransitive\` ではなく `build\` を指すこと。
+
+## D-027 Katachi.Core / Katachi.Tests も Microsoft.Windows.CppWinRT を参照する(D-012 の改訂)
+
+- Windows SDK 10.0.26100 が同梱する C++/WinRT は 2.0.250303.5、Katachi.App が WinUI のために必要とする NuGet 版は 2.0.250303.1 で、版が食い違う。
+- C++/WinRT は `#pragma detect_mismatch("C++/WinRT version", ...)` を埋め込むため、版の違う `Katachi.Core.lib` を App にリンクすると LNK2038 で必ず落ちる。抑止するマクロは無い。
+- よって 3 プロジェクトすべてで同じパッケージ版を使う。`/restore` は §8 のビルド手順に元から入っており、clone 直後にビルドできる性質は保たれる。
+
+## D-028 非パッケージの設定は ApplicationData::GetForUnpackaged を使う(D-008 の改訂)
+
+- D-008 は `GetDefault()` を指定していたが、非パッケージ構成(D-003)では `ERROR_STATE_LOAD_STORE_FAILED` (0x80073D54) で落ちる。パッケージ ID が無いと保存先を決められないため。
+- Windows App SDK は同じ用途に `GetForUnpackaged(publisher, product)` を用意している。`%LOCALAPPDATA%\<publisher>\<product>\` に保存され、LocalSettings の API はまったく同じ。
+- publisher は `SilentMalachite`、product は `Katachi` を使う。両方 `Settings.cpp` の定数に閉じ込める。
+
+## D-029 XAML にバインドするコレクションは IInspectable で持つ
+
+- `IVector<String>` を `ComboBox.ItemsSource` に x:Bind すると、表示の直前に stowed exception (0x80070002) でプロセスが落ちた。`IVector<Katachi.App.FileEntry>` のような WinRT 型のコレクションでは起きない。
+- C++/WinRT の `single_threaded_vector<hstring>` は XAML 側が要求する型付き列挙に噛み合わない。値型の要素を持つコレクションを XAML に渡してはならない。
+- よって UI に見せるコレクションは `IVector<IInspectable>` とし、要素は `box_value` して入れる。UI に出さない `InputExtensions` は `IVector<String>` のままでよい。
+
+## D-030 .idl は UTF-8 BOM 付きで保存する
+
+- BOM の無い UTF-8 の .idl に日本語コメントを書くと、midlrt がその直後の宣言を 1 行まるごと読み飛ばす。CP932 として解釈され、コメント末尾のバイトが改行を食うため。
+- 症状はビルドエラーではなく「宣言したはずのメンバーが投影に現れない」という形で出る。原因にたどり着くまでが長い。
+- C++ ソースは `/utf-8` (D-013) で解決済みだが、midlrt には同等の指定が無い。.idl は BOM を付けて保存すること。

@@ -1,0 +1,185 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="FilesHeader.Text" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="SettingsHeader.Text" xml:space="preserve">
+    <value>Conversion settings</value>
+  </data>
+  <data name="DropHint.Text" xml:space="preserve">
+    <value>Drop image files here, or use "Add files".</value>
+  </data>
+
+  <data name="AddFilesButton.Content" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="RemoveSelectedButton.Content" xml:space="preserve">
+    <value>Remove selected</value>
+  </data>
+  <data name="ClearFilesButton.Content" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="BrowseFolderButton.Content" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="BrowseFolderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Choose the output folder</value>
+  </data>
+  <data name="ConvertButton.Content" xml:space="preserve">
+    <value>Convert</value>
+  </data>
+  <data name="CancelButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+
+  <data name="OutputFormatLabel.Text" xml:space="preserve">
+    <value>Output format</value>
+  </data>
+  <data name="OutputFormatCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Output format</value>
+  </data>
+  <data name="QualityLabel.Text" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="QualitySlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="ResizeLabel.Text" xml:space="preserve">
+    <value>Resize</value>
+  </data>
+  <data name="ResizeHint.Text" xml:space="preserve">
+    <value>Leave empty to keep the original size.</value>
+  </data>
+  <data name="WidthBox.Header" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="WidthBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Width after resizing</value>
+  </data>
+  <data name="HeightBox.Header" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="HeightBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Height after resizing</value>
+  </data>
+  <data name="AspectCheck.Content" xml:space="preserve">
+    <value>Maintain aspect ratio</value>
+  </data>
+  <data name="OutputFolderLabel.Text" xml:space="preserve">
+    <value>Output folder</value>
+  </data>
+
+  <data name="CollisionLabel.Text" xml:space="preserve">
+    <value>When a file of the same name exists</value>
+  </data>
+  <data name="CollisionCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>What to do when a file of the same name exists</value>
+  </data>
+
+  <data name="FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>List of files to convert</value>
+  </data>
+  <data name="ConversionProgress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Conversion progress</value>
+  </data>
+
+  <data name="AppTitle" xml:space="preserve">
+    <value>Katachi</value>
+  </data>
+
+  <data name="StatusPending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="StatusConverting" xml:space="preserve">
+    <value>Converting</value>
+  </data>
+  <data name="StatusSucceeded" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="StatusSkipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="StatusFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+
+  <data name="ErrorFileNotFound" xml:space="preserve">
+    <value>The file could not be found.</value>
+  </data>
+  <data name="ErrorAccessDenied" xml:space="preserve">
+    <value>There is no permission to open the file.</value>
+  </data>
+  <data name="ErrorUnsupportedFormat" xml:space="preserve">
+    <value>This format is not supported.</value>
+  </data>
+  <data name="ErrorInvalidOptions" xml:space="preserve">
+    <value>The conversion settings are not valid.</value>
+  </data>
+  <data name="ErrorCorruptedInput" xml:space="preserve">
+    <value>The file is damaged or is not an image.</value>
+  </data>
+  <data name="ErrorOutOfMemory" xml:space="preserve">
+    <value>There is not enough memory.</value>
+  </data>
+  <data name="ErrorDiskFull" xml:space="preserve">
+    <value>There is not enough free space in the output folder.</value>
+  </data>
+  <data name="ErrorCancelled" xml:space="preserve">
+    <value>The conversion was stopped.</value>
+  </data>
+  <data name="ErrorUnknown" xml:space="preserve">
+    <value>An unidentified error occurred.</value>
+  </data>
+
+  <data name="SkipSameAsInput" xml:space="preserve">
+    <value>The output would be the input file itself.</value>
+  </data>
+  <data name="SkipCollisionPolicySkip" xml:space="preserve">
+    <value>A file of the same name already exists.</value>
+  </data>
+
+  <data name="CollisionOverwrite" xml:space="preserve">
+    <value>Overwrite it</value>
+  </data>
+  <data name="CollisionRename" xml:space="preserve">
+    <value>Keep both, add a number</value>
+  </data>
+  <data name="CollisionSkip" xml:space="preserve">
+    <value>Skip the file</value>
+  </data>
+
+  <data name="MessageNeedFiles" xml:space="preserve">
+    <value>Add the files you want to convert.</value>
+  </data>
+  <data name="MessageNeedOutputFolder" xml:space="preserve">
+    <value>Choose an output folder.</value>
+  </data>
+  <data name="MessageNeedFormat" xml:space="preserve">
+    <value>Choose an output format.</value>
+  </data>
+  <data name="MessageNoOutputFolder" xml:space="preserve">
+    <value>Not chosen</value>
+  </data>
+  <data name="MessageSummary" xml:space="preserve">
+    <value>{0} done, {1} skipped, {2} failed.</value>
+  </data>
+  <data name="MessageCancelledSummary" xml:space="preserve">
+    <value>Cancelled. {0} done, {1} skipped, {2} failed.</value>
+  </data>
+  <data name="MessageProgress" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+</root>

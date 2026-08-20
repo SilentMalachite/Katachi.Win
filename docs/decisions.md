@@ -186,3 +186,9 @@
 - BOM の無い UTF-8 の .idl に日本語コメントを書くと、midlrt がその直後の宣言を 1 行まるごと読み飛ばす。CP932 として解釈され、コメント末尾のバイトが改行を食うため。
 - 症状はビルドエラーではなく「宣言したはずのメンバーが投影に現れない」という形で出る。原因にたどり着くまでが長い。
 - C++ ソースは `/utf-8` (D-013) で解決済みだが、midlrt には同等の指定が無い。.idl は BOM を付けて保存すること。
+
+## D-031 行カバレッジは Microsoft.CodeCoverage.Console で測る
+
+- 開発機に OpenCppCoverage は無く、Visual Studio 2026 Community に同梱の `Microsoft.CodeCoverage.Console.exe` だけで native の行カバレッジが取れる。追加の導入物を増やさない方針(D-011 / D-012)に合う。
+- 手順は `collect -f coverage` で `.coverage` を取り、`merge -f cobertura` で XML に変換して集計する。`collect -f cobertura` は直接指定すると失敗するため 2 段階にする。
+- `BatchConverter.cpp` は集計に現れない。`ConvertBatchAsync` がコルーチンで、`ConvertOne` / `PathExists` ともども `instrumentation_failure` として計装から外されるため。リンカに `/PROFILE` を足しても変わらなかったので、ツール側の制約として受け入れる。

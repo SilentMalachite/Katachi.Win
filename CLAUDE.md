@@ -170,7 +170,8 @@ StorageFile
 
 ### 対象と手順
 
-- テストフレームワークは **Catch2 v3**(vcpkg で導入)。
+- テストフレームワークは **Catch2 v3.15.3**。公式リリースの amalgamated ソース(`catch_amalgamated.hpp` / `.cpp`)を `Katachi.Tests/third_party/catch2/` に同梱する。**vcpkg も NuGet も使わない**(Catch2 に NuGet パッケージは存在しない)。→ `docs/decisions.md` D-011
+- `catch_amalgamated.cpp` のコンパイル時は `CATCH_AMALGAMATED_CUSTOM_MAIN` を定義する。Catch2 既定の `wmain` と衝突するため。
 - テスト対象は `Katachi.Core` のみ。XAML/ViewModel の UI テストは v1.0 では書かない。
 - **Red → Green → Refactor を必ずこの順で行う。** 実装を先に書かない。
 - テストの `main` では `winrt::init_apartment(winrt::apartment_type::multi_threaded)` を呼ぶこと。
@@ -249,20 +250,31 @@ StorageFile
 
 ## 8. ビルド・実行
 
+依存関係の事前導入は不要。clone 直後にそのままビルドできる(Catch2 は同梱、Core / Tests は NuGet 不使用)。
+
 ```powershell
-# 依存関係(初回のみ)
-vcpkg install catch2:x64-windows
+# msbuild は VS2026 のものを使う
+$msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
 
 # ビルド
-msbuild Katachi.sln /p:Configuration=Debug /p:Platform=x64 /restore
+& $msbuild Katachi.sln /p:Configuration=Debug /p:Platform=x64 /restore
 
 # テスト
 .\x64\Debug\Katachi.Tests.exe
 
 # リリースビルド(自己完結)
-msbuild Katachi.sln /p:Configuration=Release /p:Platform=x64 `
+& $msbuild Katachi.sln /p:Configuration=Release /p:Platform=x64 `
   /p:WindowsAppSDKSelfContained=true /p:WindowsPackageType=None /restore
 ```
+
+### Core が XAML に依存していないことの確認(§7 の受け入れ基準)
+
+```powershell
+Get-ChildItem Katachi.Core -Recurse -Include *.h,*.cpp |
+  Select-String -Pattern '^\s*#\s*include.*Microsoft[./]UI[./]Xaml'
+```
+
+何も出力されなければ合格。コメント中の言及を拾わないよう `#include` 行に限定している。
 
 ---
 

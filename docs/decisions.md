@@ -66,3 +66,21 @@
 - 開発機に VS2022 は導入されておらず、VS2026 Community のみが存在する。
 - v145 ツールセットと Windows SDK 10.0.26100.0 で C++20 / C++/WinRT の要件は満たされる。
 - 単独開発であり、他環境とのツールチェーン一致を優先する理由がない。
+
+## D-011 Catch2 は amalgamated ソースを同梱する(CLAUDE.md §5 / §8 の改訂)
+
+- Catch2 に NuGet パッケージは存在しない(nuget.org の `packageid:Catch2` が 0 件)。v3 でコンパイル必須になった際に配布が取り下げられたため。
+- vcpkg も開発機に導入されておらず、clone と `VCPKG_ROOT` 設定を初回手順に足すことになる。公式リリースの amalgamated 2 ファイルを置けばその手間が消える。
+- ライセンスは BSL-1.0 で MIT と両立し、テスト専用なので配布物には含まれない。入手元と SHA-256 は `THIRD-PARTY-NOTICES.md` に記録した。
+
+## D-012 Katachi.Core / Katachi.Tests は NuGet パッケージを使わない
+
+- Windows SDK 10.0.26100.0 が C++/WinRT の投影ヘッダ(`cppwinrt\winrt\windows.graphics.imaging.h` 等)を同梱している。
+- したがって Core と Tests は `windowsapp.lib` へのリンクだけで済み、`Microsoft.Windows.CppWinRT` パッケージが要らない。
+- Windows App SDK が必要になるのは Phase 5 の `Katachi.App` からで、パッケージ依存はその 1 プロジェクトに閉じ込める。
+
+## D-013 全プロジェクトで /utf-8 を指定する
+
+- 開発機のシステムロケールが日本語(CP932)のため、UTF-8 の日本語コメントが MSVC に文字化けして解釈され C2001 でビルドが落ちた。
+- ソースに BOM を付ける方法もあるが、`/utf-8`(ソース・実行文字セットの双方を UTF-8 に固定)の方が環境非依存で確実。
+- 新規プロジェクトを追加する際も必ず同じ指定を入れること。

@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.00000.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Katachi.Core", "Katachi.Core\Katachi.Core.vcxproj", "{E1452F62-3864-43D9-B711-585EA6EF244B}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Katachi.Tests", "Katachi.Tests\Katachi.Tests.vcxproj", "{CDB0E179-CC1D-4132-A9B0-42F9B0A1E42C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E1452F62-3864-43D9-B711-585EA6EF244B}.Debug|x64.ActiveCfg = Debug|x64
+		{E1452F62-3864-43D9-B711-585EA6EF244B}.Debug|x64.Build.0 = Debug|x64
+		{E1452F62-3864-43D9-B711-585EA6EF244B}.Release|x64.ActiveCfg = Release|x64
+		{E1452F62-3864-43D9-B711-585EA6EF244B}.Release|x64.Build.0 = Release|x64
+		{CDB0E179-CC1D-4132-A9B0-42F9B0A1E42C}.Debug|x64.ActiveCfg = Debug|x64
+		{CDB0E179-CC1D-4132-A9B0-42F9B0A1E42C}.Debug|x64.Build.0 = Debug|x64
+		{CDB0E179-CC1D-4132-A9B0-42F9B0A1E42C}.Release|x64.ActiveCfg = Release|x64
+		{CDB0E179-CC1D-4132-A9B0-42F9B0A1E42C}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B0EC05EB-3742-48C0-8883-E787810DF6DB}
+	EndGlobalSection
+EndGlobal

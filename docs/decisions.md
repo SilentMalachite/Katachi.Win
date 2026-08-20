@@ -1,0 +1,68 @@
+# 設計判断の記録
+
+各項目は理由を 3 行で記す(CLAUDE.md §10 の指示による)。
+新しい判断は末尾に追記し、既存の項目は書き換えずに「改訂」として別項目を立てる。
+
+---
+
+## D-001 ライセンスは MIT とする
+
+- 既存 Katachi(Qt6)は GPLv3 だが、本リポジトリはコードを一切参照しない再実装である。
+- 依存先は Windows SDK / Windows App SDK / C++/WinRT のみで、コピーレフトの伝播源がない。
+- 単独開発の小規模ツールであり、利用側に制約を課す理由がない。
+
+## D-002 リポジトリ名は Katachi.Win、表示名は「Katachi」
+
+- 既に `Katachi` という同名リポジトリ(Qt 版)が存在するため、リポジトリ名としては使えない。
+- 実ディレクトリが `Katachi.Win` であり、これに合わせるのが摩擦が最も少ない。
+- `.Win` サフィックスはリポジトリ識別子であって製品名ではないため、UI 上の表示名は「Katachi」のままとする。
+
+## D-003 配布形態は非パッケージ + 自己完結 exe(ポータブル)
+
+- 署名と MSIX 配布のコストを、単独開発の v1.0 段階で払う価値がない。
+- `WindowsAppSDKSelfContained=true` により、ランタイム未導入の環境でも起動できる。
+- 代償として `ApplicationData` / `FutureAccessList` が使えないため D-008 で対処する。
+
+## D-004 最低対応 OS は Windows 11 22H2、Windows 10 22H2 は努力目標
+
+- 画像コーデックは OS 側の WIC に完全に依存するため、古い OS ほど対応表が痩せる。
+- Windows App SDK 2.3 の動作要件が Windows 10 1809 以降であり、22H2 なら余裕がある。
+- Windows 10 は実機検証を保証しない、という意味での「努力目標」とする。
+
+## D-005 Windows App SDK は 2.3.1 を使う
+
+- 着手時点(2026-08)でローカルに解決済みの最新安定版が 2.3.1 である。
+- `Microsoft.Windows.Storage.Pickers` と非パッケージ版 `ApplicationData` が含まれ、D-007 / D-008 の前提になる。
+- バージョンは `.vcxproj` に固定し、暗黙のアップグレードを起こさない。
+
+## D-006 Qt 版 Katachi との関係を README に明記する
+
+- 「同一作者による独立実装」であることを書き、移植と誤解されるのを防ぐ。
+- ライセンスが GPLv3 から MIT に変わる根拠が読み手に伝わる必要がある。
+- Qt 版のソースは参照しない旨も併記し、判断の記録として残す。
+
+---
+
+## D-007 ファイルピッカーは Microsoft.Windows.Storage.Pickers を使う(CLAUDE.md §4.5 の改訂)
+
+- 採用した Windows App SDK 2.3.5 の winmd に当該名前空間の存在を確認した。
+- `WindowId` を直接受け取るため、`IWindowNative` / `IInitializeWithWindow` による HWND 注入が不要になる。
+- COM インターフェイスの手当てが消えることで、当初想定していた `PickerHelper` の存在理由もなくなる。
+
+## D-008 設定の永続化は Microsoft.Windows.Storage.ApplicationData を使う(CLAUDE.md §4.7 の改訂)
+
+- D-003 の非パッケージ構成では `Windows::Storage::ApplicationData::Current()` が例外を投げる。
+- Windows App SDK の `ApplicationData::GetDefault()` は非パッケージでも動作し、同等の `LocalSettings` を提供する。
+- `StorageApplicationPermissions::FutureAccessList` には非パッケージ向けの等価物がないが、非パッケージなら通常のファイルアクセス権があるため出力先はパス文字列で保存する。
+
+## D-009 BatchConverter の進捗はコールバックで返す(CLAUDE.md §4.3 の改訂)
+
+- `IAsyncActionWithProgress<BatchProgress>` を成立させるには `BatchProgress` を WinRT 型として authoring する必要があり、`.idl` と投影生成が Katachi.Core に持ち込まれる。
+- それは「XAML 非依存の素の静的ライブラリ」という Core の位置づけを壊し、テストのビルド構成も複雑にする。
+- よって `IAsyncAction` を返し、進捗は `std::function<void(BatchProgress const&)>` で通知する。UI スレッドへのマーシャリングは App 側の責務とする。
+
+## D-010 ビルドは Visual Studio 2026 (v18) / MSVC v145 で行う(CLAUDE.md §1 の改訂)
+
+- 開発機に VS2022 は導入されておらず、VS2026 Community のみが存在する。
+- v145 ツールセットと Windows SDK 10.0.26100.0 で C++20 / C++/WinRT の要件は満たされる。
+- 単独開発であり、他環境とのツールチェーン一致を優先する理由がない。

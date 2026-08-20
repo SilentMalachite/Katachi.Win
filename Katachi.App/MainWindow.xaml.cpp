@@ -28,7 +28,7 @@ namespace winrt::Katachi::App::implementation
     {
         // 初回起動時の大きさ。設定に残っていればそちらを使う。
         constexpr int32_t kDefaultWidth = 1000;
-        constexpr int32_t kDefaultHeight = 940;
+        constexpr int32_t kDefaultHeight = 1010;
         constexpr int32_t kMinimumWidth = 640;
         constexpr int32_t kMinimumHeight = 480;
 

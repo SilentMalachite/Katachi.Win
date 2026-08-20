@@ -23,6 +23,7 @@ using Katachi::Core::NamingRule;
 using Katachi::Core::OutputSkipReason;
 using Katachi::Core::PixelSize;
 using TestImages::TempFolder;
+using winrt::Windows::Foundation::AsyncStatus;
 
 namespace
 {
@@ -298,4 +299,112 @@ TEST_CASE("連番は入力の並び順に 1 から振られる", "[BatchConverte
 
     CHECK(FileNamesIn(destination.Path()) == std::vector<std::wstring>{
         L"img-source-0_001.jpg", L"img-source-1_002.jpg", L"img-source-2_003.jpg" });
+}
+
+TEST_CASE("100 件のバッチを全件変換する", "[BatchConverter]")
+{
+    // CLAUDE.md §7 の「100 ファイルのバッチ変換」を Core 側から押さえる。
+    TempFolder const source;
+    TempFolder const destination;
+    std::vector<std::wstring> const inputs = WriteSources(source, 100);
+
+    std::vector<BatchProgress> seen;
+    ConvertBatchAsync(inputs, destination.Path(), To(ImageFormat::Jpeg),
+        [&seen](BatchProgress const& progress) { seen.push_back(progress); }).get();
+
+    REQUIRE(seen.size() == 100);
+    for (uint32_t i = 0; i < seen.size(); ++i)
+    {
+        CHECK(seen[i].Completed == i + 1);
+        CHECK(seen[i].Total == 100);
+        CHECK(seen[i].Result.Status == ConversionStatus::Succeeded);
+    }
+
+    CHECK(FileNamesIn(destination.Path()).size() == 100);
+}
+
+TEST_CASE("変換は呼び出し側のスレッドを塞がない", "[BatchConverter]")
+{
+    // §7 の「バッチ変換中に UI が応答し続ける」を Core 側から見た形。UI はここでは
+    // 動かせないので、変換の間も呼び出し側のスレッドが動けることで代用する。
+    TempFolder const source;
+    TempFolder const destination;
+    std::vector<std::wstring> const inputs = WriteSources(source, 3);
+
+    ProgressGate gate;
+    auto action = ConvertBatchAsync(inputs, destination.Path(), To(ImageFormat::Jpeg),
+        [&gate](BatchProgress const&) { gate.ArriveAndWait(); });
+
+    // 1 件目が別のスレッドで進んでいる間、こちらのスレッドは動けている。
+    REQUIRE(gate.WaitForArrival());
+    CHECK(action.Status() == AsyncStatus::Started);
+
+    gate.Release();
+    action.get();
+}
+
+TEST_CASE("壊れた入力が混ざっても全件分の結果が返る", "[BatchConverter]")
+{
+    // §7 の「破損 JPEG / 0 バイト / 拡張子偽装を投入してもクラッシュしない」。
+    TempFolder const source;
+    TempFolder const destination;
+
+    std::vector<std::wstring> const inputs{
+        TestImages::WriteZeroByteFile(source.Child(L"empty.png")),
+        TestImages::WriteCorruptedFile(source.Child(L"broken.jpg"), ImageFormat::Jpeg),
+        // 中身は PNG で名前だけ .jpg (docs/decisions.md D-021)
+        TestImages::WriteImage(source.Child(L"disguised.jpg"), ImageFormat::Png, PixelSize{ 16, 8 }),
+        TestImages::WriteImage(source.Child(L"normal.png"), ImageFormat::Png, PixelSize{ 16, 8 }),
+    };
+
+    std::vector<BatchProgress> seen;
+    ConvertBatchAsync(inputs, destination.Path(), To(ImageFormat::Png),
+        [&seen](BatchProgress const& progress) { seen.push_back(progress); }).get();
+
+    REQUIRE(seen.size() == 4);
+    CHECK(seen[0].Result.Status == ConversionStatus::Failed);
+    CHECK(seen[0].Result.Error != ConversionErrorKind::None);
+    CHECK(seen[1].Result.Status == ConversionStatus::Failed);
+    CHECK(seen[1].Result.Error != ConversionErrorKind::None);
+    CHECK(seen[2].Result.Status == ConversionStatus::Succeeded);
+    CHECK(seen[3].Result.Status == ConversionStatus::Succeeded);
+
+    CHECK(FileNamesIn(destination.Path())
+          == std::vector<std::wstring>{ L"disguised.png", L"normal.png" });
+}
+
+TEST_CASE("途中でキャンセルしても書けたファイルはすべて完全である", "[BatchConverter]")
+{
+    TempFolder const source;
+    TempFolder const destination;
+    std::vector<std::wstring> const inputs = WriteSources(source, 12);
+
+    ProgressGate gate;
+    std::vector<BatchProgress> seen;
+
+    // 5 件目の通知で足止めし、その間にキャンセルする。
+    auto action = ConvertBatchAsync(inputs, destination.Path(), To(ImageFormat::Jpeg),
+        [&seen, &gate](BatchProgress const& progress)
+        {
+            seen.push_back(progress);
+            if (progress.Completed == 5)
+            {
+                gate.ArriveAndWait();
+            }
+        });
+
+    REQUIRE(gate.WaitForArrival());
+    action.Cancel();
+    gate.Release();
+
+    CHECK_THROWS_AS(action.get(), winrt::hresult_canceled);
+    CHECK(seen.size() == 5);
+
+    // 通知された件数だけが残り、そのすべてが再デコードできる。
+    std::vector<std::wstring> const names = FileNamesIn(destination.Path());
+    REQUIRE(names.size() == seen.size());
+    for (std::wstring const& name : names)
+    {
+        CHECK(TestImages::CanDecode(destination.Child(name)));
+    }
 }

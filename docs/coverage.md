@@ -30,7 +30,7 @@ $hit = @($lines | Where-Object { [int]$_.hits -gt 0 }).Count
 "{0} / {1} = {2}%" -f $hit, $total, [math]::Round(100.0 * $hit / $total, 2)
 ```
 
-## 結果 (2026-08-20 / テスト 119 ケース・501 アサーション)
+## 結果 (2026-08-20 / テスト 124 ケース・966 アサーション)
 
 | ファイル | 行数 | 実行された行 |
 |---|---:|---:|
@@ -58,7 +58,7 @@ $hit = @($lines | Where-Object { [int]$_.hits -gt 0 }).Count
 
 `BatchConverter.cpp` は cobertura XML に現れない。`ConvertBatchAsync` がコルーチンで、
 `ConvertOne` / `PathExists` ともども `instrumentation_failure` として計装から外れるため
-(D-031)。振る舞いは `Katachi.Tests/BatchConverterTests.cpp` の 10 ケースで押さえている。
+(D-031)。振る舞いは `Katachi.Tests/BatchConverterTests.cpp` の 14 ケースで押さえている。
 
 このファイル(空行とコメントを除いて 55 行)を仮に 1 行も実行されなかったものとして
 足しても 380 / 438 = 86.8% となり、§7 の 80% は下回らない。

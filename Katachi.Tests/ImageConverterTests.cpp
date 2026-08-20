@@ -414,3 +414,28 @@ TEST_CASE("ファイル名に使えないプレフィックスは指定の不正
     CHECK(result.Error == ConversionErrorKind::InvalidOptions);
     CHECK(FileCount(folder.Path()) == 1);
 }
+
+TEST_CASE("対応フォーマット同士を相互に変換できる", "[ImageConverter]")
+{
+    // CLAUDE.md §7 の「PNG / JPEG / BMP / GIF / TIFF / JPEG XR の相互変換」。
+    // 36 通りすべてを実機のコーデックで通す。
+    ImageFormat const source = GENERATE(ImageFormat::Png, ImageFormat::Jpeg, ImageFormat::Bmp,
+                                        ImageFormat::Gif, ImageFormat::Tiff, ImageFormat::JpegXr);
+    ImageFormat const target = GENERATE(ImageFormat::Png, ImageFormat::Jpeg, ImageFormat::Bmp,
+                                        ImageFormat::Gif, ImageFormat::Tiff, ImageFormat::JpegXr);
+    CAPTURE(static_cast<int>(source), static_cast<int>(target));
+
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(std::wstring{ L"in" } + std::wstring{ Katachi::Core::DefaultExtension(source) }),
+        source, PixelSize{ 24, 16 });
+    std::wstring const output = folder.Child(
+        std::wstring{ L"out" } + std::wstring{ Katachi::Core::DefaultExtension(target) });
+
+    ConversionResult const result = Convert(input, output, false, To(target));
+
+    CHECK(result.Status == ConversionStatus::Succeeded);
+    CHECK(result.Error == ConversionErrorKind::None);
+    REQUIRE(TestImages::CanDecode(output));
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 24, 16 });
+}

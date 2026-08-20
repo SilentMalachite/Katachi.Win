@@ -144,3 +144,15 @@
 - CLAUDE.md §4.6 の 8 種は HRESULT 由来の失敗しか想定しておらず、`Validate` が返す品質やリサイズ寸法の不正に当てはまるものが無かった。
 - `Unknown` に落とすと、原因が特定できている失敗までユーザーには「不明なエラー」と見える。UI が事前に防ぐ想定でも、Core が理由を落とす理由にはならない。
 - `UnsupportedTargetFormat` だけは既存の `UnsupportedFormat` に寄せる。ユーザーにとっては「そのフォーマットには出力できない」であり、指定ミスとは意味が違う。
+
+## D-024 バッチの結果は進捗コールバックで 1 件ずつ返す
+
+- D-009 で戻り値を `IAsyncAction` に固定したため、`std::vector<ConversionResult>` を返す口が無い。`IAsyncOperation<T>` は D-018 と同じ理由で採れない。
+- そこで `BatchProgress` に「直近に完了した 1 件の `ConversionResult`」を載せ、完了ごとに 1 回だけ通知する。呼び出し側が積めば全件の一覧になる。
+- 公開 API は既存の `Convert` に合わせて自由関数 `ConvertBatchAsync` とする。出力先フォルダはバッチ単位の関心事なので `ConversionOptions` には入れず引数で受ける。
+
+## D-025 キャンセルされたバッチは未処理ファイルの結果を作らない
+
+- 中断はファイルの境界でだけ行う(CLAUDE.md §4.3)。着手していないファイルを「失敗」とも「スキップ」とも記録するのは実態に合わない。
+- よって残りのファイルには通知を出さず、`IAsyncAction` を Canceled のまま終える。`get()` / `co_await` は `winrt::hresult_canceled` を投げる。
+- App 側は入力ファイルの一覧を持っているため、通知が来なかった行を「未処理」として表示できる。`ConversionErrorKind::Cancelled` は HRESULT 由来の中断を分類するために残す。

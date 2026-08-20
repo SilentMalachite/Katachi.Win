@@ -75,6 +75,7 @@ $msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Curren
 ```
 
 出来上がった `x64\Release\Katachi.App\` をフォルダごと配布します。
+Windows App SDK のランタイムを同梱するため約 108 MB になります(`.pdb` は配布に含めません)。
 
 ## 構成
 

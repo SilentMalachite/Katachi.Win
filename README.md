@@ -10,6 +10,8 @@ Windows App SDK の `Windows.Graphics.Imaging`(WIC)だけを使い、外部の�
 - 出力ファイル名の付け方(元の名前を使う / 元の名前 + 連番)の指定
 - 日本語 UI、キーボード操作のみで完結
 
+![Katachi の画面](docs/screenshot.png)
+
 ## Qt 版 Katachi との関係
 
 既存の [Katachi](https://github.com/SilentMalachite/Katachi)(Qt6 / GPLv3)と **同一作者による独立実装** です。

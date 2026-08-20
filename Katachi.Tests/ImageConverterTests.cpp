@@ -90,6 +90,76 @@ TEST_CASE("拡張子と中身が食い違う入力も内容に従って変換す
     CHECK(TestImages::ReadSize(result.OutputPath) == PixelSize{ 12, 12 });
 }
 
+TEST_CASE("幅と高さの両方を指定して縮小する", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 40, 20 });
+
+    ConversionOptions options = To(ImageFormat::Png);
+    options.Resize.Width = 10;
+    options.Resize.Height = 10;
+    options.Resize.MaintainAspectRatio = false;
+
+    std::wstring const output = folder.Child(L"out.png");
+    REQUIRE(Convert(input, output, false, options).Status == ConversionStatus::Succeeded);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 10, 10 });
+}
+
+TEST_CASE("片側だけの指定はアスペクト比を保って縮小する", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 40, 20 });
+
+    ConversionOptions options = To(ImageFormat::Png);
+    options.Resize.Width = 10;
+
+    std::wstring const output = folder.Child(L"out.png");
+    REQUIRE(Convert(input, output, false, options).Status == ConversionStatus::Succeeded);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 10, 5 });
+}
+
+TEST_CASE("元より大きい指定はそのまま拡大する", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 20, 10 });
+
+    ConversionOptions options = To(ImageFormat::Png);
+    options.Resize.Width = 60;  // docs/decisions.md D-015
+
+    std::wstring const output = folder.Child(L"out.png");
+    REQUIRE(Convert(input, output, false, options).Status == ConversionStatus::Succeeded);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 60, 30 });
+}
+
+TEST_CASE("リサイズ指定が無ければ元の寸法を保つ", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteImage(
+        folder.Child(L"source.png"), ImageFormat::Png, PixelSize{ 33, 17 });
+
+    std::wstring const output = folder.Child(L"out.png");
+    REQUIRE(Convert(input, output, false, To(ImageFormat::Png)).Status == ConversionStatus::Succeeded);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 33, 17 });
+}
+
+TEST_CASE("EXIF で回る画像のリサイズは表示上の寸法で指定する", "[ImageConverter]")
+{
+    TempFolder const folder;
+    // 生の寸法は 40x20、表示上は 20x40。
+    std::wstring const input = TestImages::WriteOrientedImage(
+        folder.Child(L"rotated.jpg"), ImageFormat::Jpeg, PixelSize{ 40, 20 }, 6);
+
+    ConversionOptions options = To(ImageFormat::Png);
+    options.Resize.Width = 10;
+
+    std::wstring const output = folder.Child(L"out.png");
+    REQUIRE(Convert(input, output, false, options).Status == ConversionStatus::Succeeded);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 10, 20 });
+}
+
 TEST_CASE("EXIF の向きをピクセルに焼き込む", "[ImageConverter]")
 {
     TempFolder const folder;

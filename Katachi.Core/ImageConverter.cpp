@@ -54,8 +54,31 @@ namespace Katachi::Core
             return properties;
         }
 
+        // リサイズは表示上の寸法 (EXIF 適用後) で指定する。
+        // BitmapTransform の拡縮は向きの適用より前に効くため、
+        // 軸が入れ替わる向きでは幅と高さを入れ替えて渡す。
+        Imaging::BitmapTransform BuildTransform(Imaging::BitmapDecoder const& decoder,
+                                                ResizeSpec const& resize)
+        {
+            Imaging::BitmapTransform transform;
+
+            PixelSize const oriented{ decoder.OrientedPixelWidth(), decoder.OrientedPixelHeight() };
+            std::optional<PixelSize> const target = ComputeTargetSize(oriented, resize);
+            if (!target.has_value())
+            {
+                return transform;
+            }
+
+            bool const swapsAxes = decoder.OrientedPixelWidth() != decoder.PixelWidth();
+            transform.ScaledWidth(swapsAxes ? target->Height : target->Width);
+            transform.ScaledHeight(swapsAxes ? target->Width : target->Height);
+            transform.InterpolationMode(Imaging::BitmapInterpolationMode::Fant);
+            return transform;
+        }
+
         // EXIF の向きをピクセルに焼き込んで取り出す。出力側に向きタグは付けない (§4.2)。
-        Imaging::SoftwareBitmap DecodePixels(std::wstring_view const inputPath)
+        Imaging::SoftwareBitmap DecodePixels(std::wstring_view const inputPath,
+                                             ConversionOptions const& options)
         {
             Storage::StorageFile const file =
                 Storage::StorageFile::GetFileFromPathAsync(winrt::hstring{ inputPath }).get();
@@ -66,7 +89,7 @@ namespace Katachi::Core
             return decoder.GetSoftwareBitmapAsync(
                 Imaging::BitmapPixelFormat::Bgra8,
                 Imaging::BitmapAlphaMode::Premultiplied,
-                Imaging::BitmapTransform{},
+                BuildTransform(decoder, options.Resize),
                 Imaging::ExifOrientationMode::RespectExifOrientation,
                 Imaging::ColorManagementMode::ColorManageToSRgb).get();
         }
@@ -143,7 +166,7 @@ namespace Katachi::Core
 
         try
         {
-            Imaging::SoftwareBitmap const bitmap = DecodePixels(inputPath);
+            Imaging::SoftwareBitmap const bitmap = DecodePixels(inputPath, options);
             tempFile = CreateTempFile(output);
             WritePixels(tempFile, bitmap, options);
             Publish(tempFile, output, overwrite);

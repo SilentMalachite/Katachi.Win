@@ -90,6 +90,38 @@ TEST_CASE("拡張子と中身が食い違う入力も内容に従って変換す
     CHECK(TestImages::ReadSize(result.OutputPath) == PixelSize{ 12, 12 });
 }
 
+TEST_CASE("EXIF の向きをピクセルに焼き込む", "[ImageConverter]")
+{
+    TempFolder const folder;
+    // 40x20 の横長、左上 1/4 が赤。EXIF 6 は「時計回りに 90 度回して表示」。
+    std::wstring const input = TestImages::WriteOrientedImage(
+        folder.Child(L"rotated.jpg"), ImageFormat::Jpeg, PixelSize{ 40, 20 }, 6);
+    REQUIRE(TestImages::ReadSize(input) == PixelSize{ 40, 20 });
+    REQUIRE(TestImages::ReadExifOrientation(input) == 6);
+
+    std::wstring const output = folder.Child(L"out.png");
+    REQUIRE(Convert(input, output, false, To(ImageFormat::Png)).Status == ConversionStatus::Succeeded);
+
+    // 回した後の寸法で出力され、赤い印は右上に移る。
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 20, 40 });
+    CHECK(TestImages::ColorsClose(TestImages::ReadPixel(output, 15, 5), 0xFFFF0000u, 24));
+    CHECK(TestImages::ColorsClose(TestImages::ReadPixel(output, 5, 35), 0xFF3366CCu, 24));
+}
+
+TEST_CASE("出力に向きタグを残さない", "[ImageConverter]")
+{
+    TempFolder const folder;
+    std::wstring const input = TestImages::WriteOrientedImage(
+        folder.Child(L"rotated.jpg"), ImageFormat::Jpeg, PixelSize{ 40, 20 }, 6);
+
+    std::wstring const output = folder.Child(L"out.jpg");
+    REQUIRE(Convert(input, output, false, To(ImageFormat::Jpeg)).Status == ConversionStatus::Succeeded);
+
+    // 焼き込んだうえに向きタグまで残すと、閲覧側で二重に回ってしまう (CLAUDE.md §4.2)。
+    CHECK(TestImages::ReadExifOrientation(output) == 1);
+    CHECK(TestImages::ReadSize(output) == PixelSize{ 20, 40 });
+}
+
 TEST_CASE("存在しない入力はファイル未検出として返る", "[ImageConverter]")
 {
     TempFolder const folder;

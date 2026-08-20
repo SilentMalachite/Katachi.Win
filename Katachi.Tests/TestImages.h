@@ -46,6 +46,14 @@ namespace TestImages
                                            Katachi::Core::PixelSize size,
                                            uint32_t fillArgb = DefaultFill);
 
+    // 左上 1/4 を markArgb、残りを DefaultFill で塗り、EXIF の向きタグを付けた画像。
+    // exifOrientation は EXIF の値 (1=通常, 6=時計回り 90 度で表示)。
+    std::wstring WriteOrientedImage(std::wstring_view path,
+                                    Katachi::Core::ImageFormat format,
+                                    Katachi::Core::PixelSize size,
+                                    uint16_t exifOrientation,
+                                    uint32_t markArgb = 0xFFFF0000u);
+
     std::wstring WriteZeroByteFile(std::wstring_view path);
 
     // ヘッダごと壊してデコーダに判別できなくしたファイル。
@@ -58,6 +66,9 @@ namespace TestImages
     bool CanDecode(std::wstring_view path);
 
     Katachi::Core::PixelSize ReadSize(std::wstring_view path);
+
+    // EXIF の向き。タグが無ければ 1 (通常) を返す。
+    uint16_t ReadExifOrientation(std::wstring_view path);
 
     // 0xAARRGGBB。アルファは非乗算 (Straight) で返す。
     uint32_t ReadPixel(std::wstring_view path, uint32_t x, uint32_t y);

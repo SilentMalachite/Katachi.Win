@@ -6,6 +6,7 @@
 
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Graphics.Imaging.h>
 #include <winrt/Windows.Storage.h>
 #include <winrt/Windows.Storage.Streams.h>
@@ -14,6 +15,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <optional>
 #include <stdexcept>
 #include <vector>
@@ -86,37 +88,32 @@ namespace
         return static_cast<uint8_t>((static_cast<uint32_t>(channel) * alpha + 127u) / 255u);
     }
 
-    // fillArgb で塗った BGRA8 (乗算済みアルファ) のビットマップを作る。
-    // transparentRight が真なら右半分を完全な透明にする。
-    Imaging::SoftwareBitmap CreateBitmap(PixelSize const size, uint32_t const fillArgb, bool const transparentRight)
+    // ピクセルごとの色 (0xAARRGGBB) を返す関数で塗った BGRA8 (乗算済みアルファ) のビットマップ。
+    Imaging::SoftwareBitmap CreateBitmap(PixelSize const size,
+                                         std::function<uint32_t(int32_t, int32_t)> const& colorAt)
     {
         Imaging::SoftwareBitmap bitmap{
             Imaging::BitmapPixelFormat::Bgra8, static_cast<int32_t>(size.Width),
             static_cast<int32_t>(size.Height), Imaging::BitmapAlphaMode::Premultiplied };
 
-        uint8_t const alpha = static_cast<uint8_t>((fillArgb >> 24) & 0xFFu);
-        uint8_t const red   = Premultiply(static_cast<uint8_t>((fillArgb >> 16) & 0xFFu), alpha);
-        uint8_t const green = Premultiply(static_cast<uint8_t>((fillArgb >> 8) & 0xFFu), alpha);
-        uint8_t const blue  = Premultiply(static_cast<uint8_t>(fillArgb & 0xFFu), alpha);
-
         Imaging::BitmapBuffer const buffer = bitmap.LockBuffer(Imaging::BitmapBufferAccessMode::Write);
         winrt::Windows::Foundation::IMemoryBufferReference const reference = buffer.CreateReference();
 
         uint8_t* const data = BufferBytes(reference);
-
         Imaging::BitmapPlaneDescription const plane = buffer.GetPlaneDescription(0);
-        uint32_t const half = size.Width / 2;
 
         for (int32_t y = 0; y < plane.Height; ++y)
         {
             for (int32_t x = 0; x < plane.Width; ++x)
             {
-                bool const clear = transparentRight && static_cast<uint32_t>(x) >= half;
+                uint32_t const argb = colorAt(x, y);
+                uint8_t const alpha = static_cast<uint8_t>((argb >> 24) & 0xFFu);
+
                 uint8_t* const pixel = data + plane.StartIndex + y * plane.Stride + x * 4;
-                pixel[0] = clear ? uint8_t{ 0 } : blue;
-                pixel[1] = clear ? uint8_t{ 0 } : green;
-                pixel[2] = clear ? uint8_t{ 0 } : red;
-                pixel[3] = clear ? uint8_t{ 0 } : alpha;
+                pixel[0] = Premultiply(static_cast<uint8_t>(argb & 0xFFu), alpha);
+                pixel[1] = Premultiply(static_cast<uint8_t>((argb >> 8) & 0xFFu), alpha);
+                pixel[2] = Premultiply(static_cast<uint8_t>((argb >> 16) & 0xFFu), alpha);
+                pixel[3] = alpha;
             }
         }
 
@@ -125,13 +122,24 @@ namespace
         return bitmap;
     }
 
+    // exifOrientation が 1 以外なら System.Photo.Orientation を書き込む。
     std::wstring Encode(std::wstring_view const path, ImageFormat const format,
-                        Imaging::SoftwareBitmap const& bitmap)
+                        Imaging::SoftwareBitmap const& bitmap, uint16_t const exifOrientation = 1)
     {
         Storage::Streams::IRandomAccessStream const stream = OpenForWrite(path);
         Imaging::BitmapEncoder const encoder =
             Imaging::BitmapEncoder::CreateAsync(RequireEncoderId(format), stream).get();
         encoder.SetSoftwareBitmap(bitmap);
+
+        if (exifOrientation != 1)
+        {
+            Imaging::BitmapPropertySet properties;
+            properties.Insert(L"System.Photo.Orientation",
+                Imaging::BitmapTypedValue{ winrt::box_value(exifOrientation),
+                                           winrt::Windows::Foundation::PropertyType::UInt16 });
+            encoder.BitmapProperties().SetPropertiesAsync(properties).get();
+        }
+
         encoder.FlushAsync().get();
         stream.Close();
         return std::wstring{ path };
@@ -166,13 +174,31 @@ namespace TestImages
     std::wstring WriteImage(std::wstring_view const path, ImageFormat const format,
                             PixelSize const size, uint32_t const fillArgb)
     {
-        return Encode(path, format, CreateBitmap(size, fillArgb, false));
+        return Encode(path, format, CreateBitmap(size, [fillArgb](int32_t, int32_t) { return fillArgb; }));
     }
 
     std::wstring WriteHalfTransparentImage(std::wstring_view const path, ImageFormat const format,
                                            PixelSize const size, uint32_t const fillArgb)
     {
-        return Encode(path, format, CreateBitmap(size, fillArgb, true));
+        int32_t const half = static_cast<int32_t>(size.Width) / 2;
+        return Encode(path, format, CreateBitmap(size, [fillArgb, half](int32_t const x, int32_t) {
+            return x >= half ? 0x00000000u : fillArgb;
+        }));
+    }
+
+    std::wstring WriteOrientedImage(std::wstring_view const path, ImageFormat const format,
+                                    PixelSize const size, uint16_t const exifOrientation,
+                                    uint32_t const markArgb)
+    {
+        int32_t const halfWidth = static_cast<int32_t>(size.Width) / 2;
+        int32_t const halfHeight = static_cast<int32_t>(size.Height) / 2;
+
+        Imaging::SoftwareBitmap const bitmap = CreateBitmap(size,
+            [halfWidth, halfHeight, markArgb](int32_t const x, int32_t const y) {
+                return (x < halfWidth && y < halfHeight) ? markArgb : DefaultFill;
+            });
+
+        return Encode(path, format, bitmap, exifOrientation);
     }
 
     std::wstring WriteZeroByteFile(std::wstring_view const path)
@@ -227,6 +253,30 @@ namespace TestImages
     {
         Imaging::BitmapDecoder const decoder = OpenDecoder(path);
         return PixelSize{ decoder.PixelWidth(), decoder.PixelHeight() };
+    }
+
+    uint16_t ReadExifOrientation(std::wstring_view const path)
+    {
+        Imaging::BitmapDecoder const decoder = OpenDecoder(path);
+
+        try
+        {
+            auto const keys = winrt::single_threaded_vector<winrt::hstring>(
+                { winrt::hstring{ L"System.Photo.Orientation" } });
+            Imaging::BitmapPropertySet const properties =
+                decoder.BitmapProperties().GetPropertiesAsync(keys).get();
+
+            if (properties.HasKey(L"System.Photo.Orientation"))
+            {
+                return winrt::unbox_value<uint16_t>(properties.Lookup(L"System.Photo.Orientation").Value());
+            }
+        }
+        catch (winrt::hresult_error const&)
+        {
+            // メタデータを持てないフォーマットは「向き無し」と同じ扱いでよい。
+        }
+
+        return 1;
     }
 
     uint32_t ReadPixel(std::wstring_view const path, uint32_t const x, uint32_t const y)

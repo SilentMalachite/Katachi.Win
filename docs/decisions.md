@@ -108,3 +108,21 @@
 - CLAUDE.md §5-4 が「0 や負値の拒否」をテストで固定せよと指示しているが、uint32_t では負値が表現できずテストが書けない。
 - そこで ResizeSpec は std::optional<int32_t> で受け、Validate が 0 以下を InvalidResizeDimension として弾く。
 - 検証を通った後に uint32_t の PixelSize へ落とす。符号付きが漏れるのは境界の値型だけに留める。
+
+## D-018 ImageConverter の公開 API は同期関数にする
+
+- `IAsyncOperation<T>` は T が WinRT 型でないと成立せず、`ConversionResult` を authoring すると D-009 で避けた `.idl` と投影生成が Katachi.Core に戻ってくる。
+- よって公開 API は `ConversionResult Convert(...)` とし、内部の WinRT 非同期(`OpenAsync` / `CreateAsync` / `FlushAsync`)は `.get()` で待つ。
+- 呼び出しは常にバックグラウンドスレッドから行う前提とする(テストの main は MTA、App 側は `resume_background` 済み)。UI スレッドから直接呼んではならない。
+
+## D-019 アルファ合成の要否はフォーマットごとの表で固定する
+
+- CLAUDE.md §4.2 は「アルファを持つ入力を JPEG 等に出力する場合」としか書いておらず、「等」の範囲を決める必要があった。
+- `SupportsAlpha` を Png / Tiff / JpegXr / Heif = true、Jpeg / Bmp / Gif = false とし、false のフォーマットへの出力時のみ `AlphaBackground` で合成する。
+- BMP と GIF は理屈上は透過を持てるが、SoftwareBitmap を経由すると実質失われる。中途半端な結果を出すより合成側に倒す。
+
+## D-020 出力は一時ファイルに書いてから移動する
+
+- `FlushAsync` の途中で失敗すると 0 バイトや不完全な出力ファイルが残り、CLAUDE.md §7 の受け入れ基準に反する。
+- 出力先と同じフォルダに一意な一時名で書き、成功したときだけ最終名へ移動する(`MoveAndReplaceAsync`)。同一ボリュームなので移動は原子的に近い。
+- `Overwrite` 指定でも、変換が成功するまで既存ファイルを壊さないという性質が副次的に得られる。

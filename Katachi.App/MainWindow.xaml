@@ -16,7 +16,7 @@
           Drop="OnDrop">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition Height="*" MinHeight="120" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -50,11 +50,19 @@
         <!-- ファイル一覧 -->
         <ListView x:Name="FileList" x:Uid="FileList" Grid.Row="1" TabIndex="1"
                   SelectionMode="Extended"
+                  ScrollViewer.HorizontalScrollMode="Disabled"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
                   ItemsSource="{x:Bind ViewModel.Files}"
                   BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                   BorderThickness="1"
                   CornerRadius="4">
+            <ListView.ItemContainerStyle>
+                <!-- 行の中身を一覧の幅に合わせる。合わせないと長いパスで横に伸びる。 -->
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="local:FileEntry">
                     <Grid ColumnSpacing="12" Padding="0,6">
@@ -75,6 +83,7 @@
                             <TextBlock Text="{x:Bind FolderPath}"
                                        Style="{StaticResource CaptionTextBlockStyle}"
                                        Opacity="0.8"
+                                       TextWrapping="NoWrap"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
@@ -87,7 +96,9 @@
                                        TextAlignment="Right"
                                        Style="{StaticResource CaptionTextBlockStyle}"
                                        Opacity="0.8"
-                                       TextWrapping="Wrap" />
+                                       TextWrapping="Wrap"
+                                       MaxLines="2"
+                                       TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
                 </DataTemplate>

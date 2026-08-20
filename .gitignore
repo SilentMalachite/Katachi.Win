@@ -25,6 +25,8 @@ ARM64/
 
 ## C++/WinRT の生成コード
 Generated Files/
+Katachi.App/XamlMetaDataProvider.idl
+Katachi.App/XamlMetaDataProvider.cpp
 
 ## NuGet
 packages/

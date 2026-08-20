@@ -156,3 +156,9 @@
 - 中断はファイルの境界でだけ行う(CLAUDE.md §4.3)。着手していないファイルを「失敗」とも「スキップ」とも記録するのは実態に合わない。
 - よって残りのファイルには通知を出さず、`IAsyncAction` を Canceled のまま終える。`get()` / `co_await` は `winrt::hresult_canceled` を投げる。
 - App 側は入力ファイルの一覧を持っているため、通知が来なかった行を「未処理」として表示できる。`ConversionErrorKind::Cancelled` は HRESULT 由来の中断を分類するために残す。
+
+## D-026 XAML マークアップコンパイラは WinUI 側の定義で上書きして呼ぶ
+
+- VS の C++ ビルドで XAML を処理する導線 (`BeforeClCompileTargets` への `MarkupCompilePass1` 追加など) は、AppContainer 用の props からしか有効にならない。デスクトップ構成では `_CppCommonExtensionTargets` を自分で指す必要がある。
+- そこで指す VC 付属の `WindowsXaml\v18.0\8.2` は UWP 時代のもので、`MarkupCompilePass1/2` に `Language="$(Language)"` (= `C++`) を渡す。結果として C++/CX のコードが生成され、CLAUDE.md §1 の「C++/CX 使用禁止」に反するどころかビルドが通らない。
+- WinUI パッケージ側の同名ターゲットは `Language="$(XamlLanguage)"` (= `CppWinRT`) を渡すので、`Microsoft.Cpp.targets` の後で同内容の `build\` 側を読み直して定義を上書きする。同じパスの再インポートは MSBuild に無視されるため、`buildTransitive\` ではなく `build\` を指すこと。

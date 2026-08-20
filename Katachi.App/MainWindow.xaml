@@ -16,11 +16,11 @@
           Drop="OnDrop">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <!-- 画面が低いときは一覧と設定で残りを等分し、設定側はスクロールする。
-                 実行ボタンの行 (Row 3) を押し出さないため。設定は伸ばしても
-                 余白が増えるだけなので、必要な高さ (440) で頭打ちにする。 -->
+            <!-- 高さは設定 (Row 2) に先に配り、一覧 (Row 1) が残りを取る。
+                 設定は必要な高さ (440) で頭打ちにし、それでも入らない画面では
+                 設定側だけがスクロールする。実行ボタンの行は押し出さない。 -->
             <RowDefinition Height="*" MinHeight="120" />
-            <RowDefinition Height="*" MinHeight="160" MaxHeight="440" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -110,7 +110,8 @@
 
         <!-- 変換設定 -->
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollMode="Disabled" Padding="0,0,4,0">
+                      HorizontalScrollMode="Disabled" Padding="0,0,4,0"
+                      MaxHeight="440">
         <StackPanel Spacing="8" Margin="0,8,0,0">
             <TextBlock x:Uid="SettingsHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
 
